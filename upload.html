@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="title.upload">Upload exam — Exam Library</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a href="index.html" class="brand" data-i18n="brand">Exam Library</a>
+      <nav id="nav" class="nav"></nav>
+    </div>
+  </header>
+  <div id="banner" class="banner" hidden></div>
+
+  <main class="wrap narrow">
+    <form id="uploadForm" class="panel form" novalidate>
+      <h1 data-i18n="upload.title"></h1>
+      <label><span data-i18n="upload.fieldTitle"></span>
+        <input name="title" type="text" data-i18n-placeholder="upload.titlePh" required />
+      </label>
+      <div class="row">
+        <label><span data-i18n="upload.subject"></span>
+          <input name="subjectCode" type="text" data-i18n-placeholder="upload.subjectPh" required />
+        </label>
+        <label><span data-i18n="upload.type"></span>
+          <select name="examType" required>
+            <option value="Final" data-i18n="type.Final"></option>
+            <option value="Midterm" data-i18n="type.Midterm"></option>
+            <option value="Quiz" data-i18n="type.Quiz"></option>
+            <option value="Practice" data-i18n="type.Practice"></option>
+            <option value="Outline" data-i18n="type.Outline"></option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <label><span data-i18n="upload.semester"></span>
+          <select name="semester" required>
+            <option value="HK1" data-i18n="sem.HK1"></option>
+            <option value="HK2" data-i18n="sem.HK2"></option>
+            <option value="HK Hè" data-i18n="sem.HK Hè"></option>
+          </select>
+        </label>
+        <label><span data-i18n="upload.year"></span>
+          <input name="year" type="text" placeholder="2025-2026" pattern="\d{4}-\d{4}" required />
+        </label>
+      </div>
+      <label><span><span data-i18n="upload.desc"></span> <small data-i18n="upload.optional"></small></span>
+        <textarea name="description" rows="3"></textarea>
+      </label>
+      <label><span><span data-i18n="upload.file"></span> <small id="fileHint"></small></span>
+        <input name="file" type="file" required />
+      </label>
+      <button class="btn primary" type="submit" data-i18n="upload.btn"></button>
+      <p id="uploadMsg" class="msg" aria-live="polite"></p>
+    </form>
+
+    <div id="needLogin" class="panel" hidden>
+      <h1 data-i18n="upload.needLoginTitle"></h1>
+      <p data-i18n="upload.needLoginText"></p>
+      <p><a class="btn primary" href="auth.html" data-i18n="nav.login"></a></p>
+    </div>
+  </main>
+
+  <script type="module" src="js/upload.js"></script>
+</body>
+</html>

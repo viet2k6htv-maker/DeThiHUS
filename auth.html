@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="title.auth">Sign up / Log in — Exam Library</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a href="index.html" class="brand" data-i18n="brand">Exam Library</a>
+      <nav id="nav" class="nav"></nav>
+    </div>
+  </header>
+  <div id="banner" class="banner" hidden></div>
+
+  <main class="wrap narrow">
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="signup" role="tab" data-i18n="auth.signupTab"></button>
+      <button class="tab" data-tab="login" role="tab" data-i18n="auth.loginTab"></button>
+    </div>
+
+    <form id="signupForm" class="panel form" novalidate>
+      <h1 data-i18n="auth.signupTitle"></h1>
+      <label><span data-i18n="f.name"></span>
+        <input name="name" type="text" autocomplete="name" required />
+      </label>
+      <label><span data-i18n="f.email"></span>
+        <input name="email" type="email" autocomplete="email" required />
+      </label>
+      <label><span><span data-i18n="f.password"></span> <small data-i18n="f.min6"></small></span>
+        <input name="password" type="password" autocomplete="new-password" minlength="6" required />
+      </label>
+      <label><span data-i18n="f.confirm"></span>
+        <input name="confirm" type="password" autocomplete="new-password" required />
+      </label>
+      <button class="btn primary" type="submit" data-i18n="auth.signupBtn"></button>
+      <p id="signupMsg" class="msg" aria-live="polite"></p>
+    </form>
+
+    <form id="loginForm" class="panel form" hidden novalidate>
+      <h1 data-i18n="auth.loginTitle"></h1>
+      <label><span data-i18n="f.email"></span>
+        <input name="email" type="email" autocomplete="email" required />
+      </label>
+      <label><span data-i18n="f.password"></span>
+        <input name="password" type="password" autocomplete="current-password" required />
+      </label>
+      <button class="btn primary" type="submit" data-i18n="auth.loginBtn"></button>
+      <p id="loginMsg" class="msg" aria-live="polite"></p>
+    </form>
+  </main>
+
+  <script type="module" src="js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="title.home">Exam Library</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a href="index.html" class="brand" data-i18n="brand">Exam Library</a>
+      <nav id="nav" class="nav"></nav>
+    </div>
+  </header>
+  <div id="banner" class="banner" hidden></div>
+
+  <main class="wrap">
+    <section class="intro">
+      <h1 data-i18n="home.title">Exam Library</h1>
+      <p data-i18n="home.sub"></p>
+    </section>
+
+    <div class="filters">
+      <input id="search" type="search" data-i18n-placeholder="home.search" />
+      <select id="semester">
+        <option value="" data-i18n="home.allSem"></option>
+        <option value="HK1" data-i18n="sem.HK1"></option>
+        <option value="HK2" data-i18n="sem.HK2"></option>
+        <option value="HK Hè" data-i18n="sem.HK Hè"></option>
+      </select>
+      <select id="type">
+        <option value="" data-i18n="home.allTypes"></option>
+        <option value="Final" data-i18n="type.Final"></option>
+        <option value="Midterm" data-i18n="type.Midterm"></option>
+        <option value="Quiz" data-i18n="type.Quiz"></option>
+        <option value="Practice" data-i18n="type.Practice"></option>
+        <option value="Outline" data-i18n="type.Outline"></option>
+      </select>
+    </div>
+
+    <p id="status" class="msg" aria-live="polite"></p>
+    <div id="list" class="grid"></div>
+  </main>
+
+  <script type="module" src="js/home.js"></script>
+</body>
+</html>
