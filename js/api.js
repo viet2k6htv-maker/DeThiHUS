@@ -299,7 +299,7 @@ const localBackend = {
 };
 
 /* ---------- Static catalog (files shipped with the site: catalog.json + files/) ---------- */
-async function loadCatalog() {
+export async function loadCatalog() {
   try {
     const res = await fetch("catalog.json", { cache: "no-cache" });
     if (!res.ok) return [];

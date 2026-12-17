@@ -1,8 +1,7 @@
-// Leave SUPABASE_URL and SUPABASE_ANON_KEY empty to run in LOCAL DEMO mode.
-// Fill both in to use a real shared backend (Supabase) - see README.md.
+// Supabase configuration for DeThiHUS (publishable key - protected by RLS policies).
 export const CONFIG = {
-  SUPABASE_URL: "",
-  SUPABASE_ANON_KEY: "",
+  SUPABASE_URL: "https://inimfbbomgkmhfjkmsyn.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_Cm961qyOBUB1uOqVJMMi9Q_EOQEPZLx",
   ADMIN_EMAIL: "viet9a1k57@gmail.com",
   STORAGE_BUCKET: "exams",
   MAX_FILE_MB: 20,

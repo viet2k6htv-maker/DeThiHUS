@@ -165,3 +165,12 @@ create policy "Owners or admin can delete files" on storage.objects
     bucket_id = 'exams'
     and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin())
   );
+
+-- 4. Explicit table & function grants for Supabase API roles (anon / authenticated)
+grant usage on schema public to anon, authenticated;
+grant select on table public.exams to anon, authenticated;
+grant insert, update, delete on table public.exams to authenticated;
+grant select on table public.profiles to anon, authenticated;
+grant update (banned, role, name) on table public.profiles to authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
+grant execute on function public.is_not_banned() to anon, authenticated;

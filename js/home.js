@@ -1,4 +1,4 @@
-import { listExams, getFileUrl, deleteExam, approveExam } from "./api.js";
+import { listExams, loadCatalog, getFileUrl, deleteExam, approveExam } from "./api.js";
 import { el, initLayout } from "./ui.js";
 import { t, label, dateLocale } from "./i18n.js";
 
@@ -118,6 +118,8 @@ try {
   exams = await listExams();
   render();
 } catch (err) {
+  exams = await loadCatalog();
+  render();
   status.className = "msg error";
   status.textContent = t("home.loadError", { msg: err.message });
 }
