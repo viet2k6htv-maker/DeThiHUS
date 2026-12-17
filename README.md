@@ -1,22 +1,21 @@
-# Exam Library
+# Exam Library (Thư viện đề thi)
 
-Static website: sign up / log in, upload exam files, browse & download.
+Static bilingual (`VI | EN`) exam library with sign up / log in, exam upload, moderation, and Admin user management.
 
-## Try it now (Local demo mode)
-No install needed. Open a terminal in this folder and serve it (ES modules don't work from `file://`):
+- **Admin account:** `viet9a1k57@gmail.com` (automatically granted `admin` role upon registration).
+- **Admin dashboard:** `admin.html` (appears as **Quản trị / Admin** in the header when signed in as Admin).
+  - Approve or delete user-uploaded exams (regular user uploads start as *Pending approval*; Admin uploads are *Approved* immediately).
+  - View all registered users and restrict/unrestrict (`Ban` / `Unban`) upload permissions.
 
+## Try locally (Local demo mode)
 - Windows (nothing to install): `powershell -ExecutionPolicy Bypass -File serve.ps1`
 - Or, if you have Node: `npx serve .`
 
 Then open http://localhost:8080.
 
-In demo mode, accounts and files are saved **only in your own browser**. Nobody else can see them.
-
-## Make it real (shared accounts & files, free)
+## Connect Supabase (shared accounts, uploads & Admin management)
 1. Create a free project at https://supabase.com
-2. SQL Editor -> paste `supabase-setup.sql` -> Run.
-3. Project Settings -> API: copy **Project URL** and **anon public key** into `js/config.js`.
-4. (Optional) Authentication -> Providers -> Email: turn off "Confirm email" for instant sign-up.
-5. Deploy this folder for free on Vercel / Netlify / GitHub Pages / Cloudflare Pages to get a public link.
-
-The anon key is safe to publish; access is protected by the Row Level Security policies in the SQL file.
+2. Open **SQL Editor → New query**, paste the full contents of `supabase-setup.sql`, and click **Run**.
+3. Open **Authentication → Providers → Email** and turn off **Confirm email** if you want instant sign-up without email verification (or set **Authentication → URL Configuration → Site URL** to `https://viet2k6htv-maker.github.io/DeThiHUS/`).
+4. Open **Project Settings → API** (or **Data API** / **API Keys**), copy **Project URL** and **anon / publishable public key** into `js/config.js`.
+5. Sign up on the website using `viet9a1k57@gmail.com` to activate your Admin account.

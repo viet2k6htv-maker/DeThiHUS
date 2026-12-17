@@ -3,7 +3,7 @@ import { initLayout, showMessage } from "./ui.js";
 import { t } from "./i18n.js";
 
 const user = await initLayout("auth");
-if (user) location.replace("upload.html");
+if (user) location.replace(user.isAdmin ? "admin.html" : "upload.html");
 
 const signupForm = document.getElementById("signupForm");
 const loginForm = document.getElementById("loginForm");
@@ -40,7 +40,7 @@ signupForm.addEventListener("submit", async (e) => {
   try {
     const res = await signUp({ name, email, password });
     if (res.user) {
-      location.href = "upload.html";
+      location.href = res.user.isAdmin ? "admin.html" : "upload.html";
     } else {
       showMessage(signupMsg, res.message, "ok");
     }
@@ -57,8 +57,8 @@ loginForm.addEventListener("submit", async (e) => {
   const btn = loginForm.querySelector("button[type=submit]");
   btn.disabled = true;
   try {
-    await signIn({ email: f.get("email").trim(), password: f.get("password") });
-    location.href = "upload.html";
+    const res = await signIn({ email: f.get("email").trim(), password: f.get("password") });
+    location.href = res.user && res.user.isAdmin ? "admin.html" : "upload.html";
   } catch (err) {
     showMessage(loginMsg, err.message);
   } finally {

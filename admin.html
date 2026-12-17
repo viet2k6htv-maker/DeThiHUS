@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="title.admin">Admin Dashboard — Exam Library</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a href="index.html" class="brand" data-i18n="brand">Exam Library</a>
+      <nav id="nav" class="nav"></nav>
+    </div>
+  </header>
+  <div id="banner" class="banner" hidden></div>
+
+  <main class="wrap">
+    <section id="adminApp" hidden>
+      <div class="intro">
+        <h1 data-i18n="admin.title"></h1>
+        <p data-i18n="admin.sub"></p>
+      </div>
+
+      <div class="tabs admin-tabs" role="tablist">
+        <button id="tabExams" class="tab active" data-tab="exams" role="tab"></button>
+        <button id="tabUsers" class="tab" data-tab="users" role="tab"></button>
+      </div>
+
+      <p id="adminStatus" class="msg" aria-live="polite"></p>
+
+      <section id="examsSection">
+        <h2 id="pendingHeading" class="subhead"></h2>
+        <div id="pendingList" class="grid"></div>
+
+        <h2 id="approvedHeading" class="subhead"></h2>
+        <div id="approvedList" class="grid"></div>
+      </section>
+
+      <section id="usersSection" hidden>
+        <div class="table-wrap panel">
+          <table class="user-table">
+            <thead>
+              <tr>
+                <th data-i18n="admin.colUser"></th>
+                <th data-i18n="admin.colRole"></th>
+                <th data-i18n="admin.colStatus"></th>
+                <th data-i18n="admin.colJoined"></th>
+                <th data-i18n="admin.colAction"></th>
+              </tr>
+            </thead>
+            <tbody id="usersBody"></tbody>
+          </table>
+        </div>
+        <p class="hint" data-i18n="admin.supabaseHint"></p>
+      </section>
+    </section>
+
+    <section id="adminDenied" class="narrow" hidden>
+      <div class="panel">
+        <h1 data-i18n="admin.deniedTitle"></h1>
+        <p id="deniedText"></p>
+        <p><a class="btn primary" href="auth.html" data-i18n="nav.login"></a></p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

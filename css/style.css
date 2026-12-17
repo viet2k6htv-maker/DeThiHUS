@@ -50,8 +50,26 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--text); outl
 .btn { display: inline-block; padding: .6rem 1.1rem; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-weight: 500; cursor: pointer; text-decoration: none; }
 .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
 .btn.danger { color: var(--danger); }
+.btn.ok-btn { color: var(--ok); border-color: #bbf7d0; background: #f0fdf4; }
 .btn.small { padding: .35rem .8rem; font-size: .85rem; }
 .btn:disabled { opacity: .6; cursor: not-allowed; }
+.badge { display: inline-block; padding: .12rem .48rem; border-radius: 999px; font-size: .72rem; font-weight: 600; background: #f4f4f5; color: var(--muted); vertical-align: middle; }
+.badge.admin { background: var(--accent); color: #fff; }
+.badge.pending { background: #fef3c7; color: #92400e; }
+.badge.ok { background: #dcfce7; color: var(--ok); }
+.badge.danger-badge { background: #fee2e2; color: var(--danger); }
+.card-pending { border-color: #fcd34d; }
+.admin-tabs { max-width: 480px; margin: 1.25rem 0; }
+.subhead { font-size: 1.05rem; margin: 1.5rem 0 .75rem; }
+.table-wrap { padding: 0; overflow-x: auto; margin-top: 1rem; }
+.user-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.user-table th, .user-table td { text-align: left; padding: .75rem 1rem; border-bottom: 1px solid var(--border); }
+.user-table th { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: #fafafa; }
+.user-table tr:last-child td { border-bottom: 0; }
+.user-name { font-weight: 600; }
+.user-email { font-size: .8rem; color: var(--muted); }
+.muted-cell { color: var(--muted); text-align: center; padding: 1.5rem; }
+.hint { font-size: .83rem; color: var(--muted); margin: .75rem 0 3rem; }
 .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; }
 .panel h1 { margin: 0 0 1rem; font-size: 1.4rem; }
 .form { display: grid; gap: .9rem; }

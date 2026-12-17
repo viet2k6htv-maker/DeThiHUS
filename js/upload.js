@@ -15,6 +15,9 @@ document.getElementById("fileHint").textContent = t("upload.fileHint", {
 if (!user) {
   form.hidden = true;
   document.getElementById("needLogin").hidden = false;
+} else if (user.banned) {
+  form.hidden = true;
+  document.getElementById("bannedPanel").hidden = false;
 } else {
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -41,9 +44,9 @@ if (!user) {
     btn.disabled = true;
     showMessage(msg, t("upload.uploading"), "ok");
     try {
-      await addExam(meta, file);
+      const res = await addExam(meta, file);
       form.reset();
-      showMessage(msg, t("upload.success"), "ok");
+      showMessage(msg, res && res.status === "pending" ? t("upload.successPending") : t("upload.success"), "ok");
     } catch (err) {
       showMessage(msg, err.message);
     } finally {

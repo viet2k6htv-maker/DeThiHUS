@@ -26,12 +26,19 @@ export async function initLayout(active) {
     ["index.html", t("nav.exams"), "home"],
     ["upload.html", t("nav.upload"), "upload"],
   ];
+  if (user && user.isAdmin) {
+    links.push(["admin.html", t("nav.admin"), "admin"]);
+  }
   nav.textContent = "";
   for (const [href, text, key] of links) {
     nav.append(el("a", { href, class: key === active ? "active" : "" }, text));
   }
   if (user) {
-    nav.append(el("span", { class: "who" }, t("nav.hi", { name: user.name })));
+    const who = el("span", { class: "who" }, t("nav.hi", { name: user.name }));
+    if (user.isAdmin) {
+      who.append(" ", el("span", { class: "badge admin" }, t("badge.admin")));
+    }
+    nav.append(who);
     nav.append(
       el("button", {
         class: "link-btn",

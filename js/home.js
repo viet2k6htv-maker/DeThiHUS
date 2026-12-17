@@ -1,4 +1,4 @@
-import { listExams, getFileUrl, deleteExam } from "./api.js";
+import { listExams, getFileUrl, deleteExam, approveExam } from "./api.js";
 import { el, initLayout } from "./ui.js";
 import { t, label, dateLocale } from "./i18n.js";
 
@@ -12,6 +12,10 @@ const type = document.getElementById("type");
 let exams = [];
 
 function card(exam) {
+  const isStatic = Boolean(exam.file_url);
+  const isPending = exam.status === "pending";
+  const canDelete = !isStatic && user && (user.isAdmin || user.id === exam.uploader_id);
+
   const actions = el("div", { class: "actions" });
   actions.append(
     el("button", {
@@ -32,7 +36,27 @@ function card(exam) {
       },
     }, t("card.download"))
   );
-  if (user && user.id === exam.uploader_id) {
+
+  if (!isStatic && isPending && user && user.isAdmin) {
+    actions.append(
+      el("button", {
+        class: "btn small ok-btn",
+        onclick: async (e) => {
+          e.target.disabled = true;
+          try {
+            await approveExam(exam);
+            exam.status = "approved";
+            render();
+          } catch (err) {
+            alert(err.message);
+            e.target.disabled = false;
+          }
+        },
+      }, t("card.approve"))
+    );
+  }
+
+  if (canDelete) {
     actions.append(
       el("button", {
         class: "btn small danger",
@@ -50,17 +74,25 @@ function card(exam) {
     );
   }
 
-  const meta = [exam.subject_code, label("type", exam.exam_type), `${exam.semester ? label("sem", exam.semester) : ""} ${exam.year}`.trim()]
-    .filter(Boolean)
-    .join(" · ");
+  const metaRow = el(
+    "div",
+    { class: "meta" },
+    [exam.subject_code, label("type", exam.exam_type), `${exam.semester ? label("sem", exam.semester) : ""} ${exam.year}`.trim()]
+      .filter(Boolean)
+      .join(" · ")
+  );
+  if (isPending) {
+    metaRow.append(" ", el("span", { class: "badge pending" }, t("badge.pending")));
+  }
+
   const by = t("card.by", {
     name: exam.uploader_id ? exam.uploader_name : t("card.library"),
     date: new Date(exam.created_at).toLocaleDateString(dateLocale()),
   });
   return el(
     "article",
-    { class: "card" },
-    el("div", { class: "meta" }, meta),
+    { class: `card ${isPending ? "card-pending" : ""}` },
+    metaRow,
     el("h3", {}, exam.title),
     el("p", { class: "desc" }, exam.description || ""),
     el("div", { class: "by" }, by),
