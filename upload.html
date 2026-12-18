@@ -51,7 +51,9 @@
         <textarea name="description" rows="3"></textarea>
       </label>
       <label><span><span data-i18n="upload.file"></span> <small id="fileHint"></small></span>
-        <input name="file" type="file" required />
+        <div class="file-drop">
+          <input name="file" type="file" required />
+        </div>
       </label>
       <button class="btn primary" type="submit" data-i18n="upload.btn"></button>
       <p id="uploadMsg" class="msg" aria-live="polite"></p>

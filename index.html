@@ -1,45 +1,85 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title data-i18n="title.home">Exam Library</title>
+  <title data-i18n="title.home">Thư viện Đề thi — Kho Lưu trữ Học thuật</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <header class="site-header">
     <div class="wrap bar">
-      <a href="index.html" class="brand" data-i18n="brand">Exam Library</a>
+      <a href="index.html" class="brand" data-i18n="brand">Thư viện Đề thi</a>
       <nav id="nav" class="nav"></nav>
     </div>
   </header>
   <div id="banner" class="banner" hidden></div>
 
   <main class="wrap">
-    <section class="intro">
-      <h1 data-i18n="home.title">Exam Library</h1>
-      <p data-i18n="home.sub"></p>
+    <section class="hero-academic">
+      <div class="hero-top">
+        <div class="hero-copy">
+          <div class="eyebrow-pill" data-i18n="home.eyebrow"></div>
+          <h1 data-i18n="home.title"></h1>
+          <p data-i18n="home.sub"></p>
+        </div>
+        <div class="hero-cta">
+          <a href="upload.html" class="btn primary" id="heroUploadBtn" data-i18n="home.ctaUpload"></a>
+        </div>
+      </div>
+
+      <div class="stats-strip" aria-label="Archive statistics">
+        <div class="stat-item">
+          <span class="stat-value" id="statTotal">—</span>
+          <span class="stat-label" data-i18n="stat.total"></span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="statSubjects">—</span>
+          <span class="stat-label" data-i18n="stat.subjects"></span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="statExams">—</span>
+          <span class="stat-label" data-i18n="stat.exams"></span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="statOutlines">—</span>
+          <span class="stat-label" data-i18n="stat.outlines"></span>
+        </div>
+      </div>
     </section>
 
-    <div class="filters">
-      <input id="search" type="search" data-i18n-placeholder="home.search" />
-      <select id="semester">
-        <option value="" data-i18n="home.allSem"></option>
-        <option value="HK1" data-i18n="sem.HK1"></option>
-        <option value="HK2" data-i18n="sem.HK2"></option>
-        <option value="HK Hè" data-i18n="sem.HK Hè"></option>
-      </select>
-      <select id="type">
-        <option value="" data-i18n="home.allTypes"></option>
-        <option value="Final" data-i18n="type.Final"></option>
-        <option value="Midterm" data-i18n="type.Midterm"></option>
-        <option value="Quiz" data-i18n="type.Quiz"></option>
-        <option value="Practice" data-i18n="type.Practice"></option>
-        <option value="Outline" data-i18n="type.Outline"></option>
-      </select>
+    <section class="filter-shell">
+      <div class="filters">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <input id="search" type="search" data-i18n-placeholder="home.search" />
+        </div>
+        <select id="semester">
+          <option value="" data-i18n="home.allSem"></option>
+          <option value="HK1" data-i18n="sem.HK1"></option>
+          <option value="HK2" data-i18n="sem.HK2"></option>
+          <option value="HK Hè" data-i18n="sem.HK Hè"></option>
+        </select>
+        <select id="type">
+          <option value="" data-i18n="home.allTypes"></option>
+          <option value="Final" data-i18n="type.Final"></option>
+          <option value="Midterm" data-i18n="type.Midterm"></option>
+          <option value="Quiz" data-i18n="type.Quiz"></option>
+          <option value="Practice" data-i18n="type.Practice"></option>
+          <option value="Outline" data-i18n="type.Outline"></option>
+        </select>
+      </div>
+      <div id="subjectBar" class="subject-bar"></div>
+    </section>
+
+    <div class="results-bar">
+      <span id="resultsCount"></span>
+      <p id="status" class="msg" aria-live="polite"></p>
     </div>
 
-    <p id="status" class="msg" aria-live="polite"></p>
     <div id="list" class="grid"></div>
   </main>
 

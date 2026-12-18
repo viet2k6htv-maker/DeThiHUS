@@ -5,11 +5,13 @@ import {
   getFileUrl,
   listUsers,
   setUserBanned,
+  fileExt,
 } from "./api.js";
 import { CONFIG } from "./config.js";
-import { el, initLayout, showMessage } from "./ui.js";
+import { el, icon, initLayout, showMessage, openPreviewModal } from "./ui.js";
 import { t, label, dateLocale } from "./i18n.js";
 
+const PREVIEWABLE = new Set(["pdf", "png", "jpg", "jpeg"]);
 const user = await initLayout("admin");
 
 if (!user || !user.isAdmin) {
@@ -49,71 +51,124 @@ async function runAdmin(currentUser) {
 
   function examCard(exam) {
     const isPending = exam.status === "pending";
+    const ext = fileExt(exam.file_name || "");
+    const canPreview = PREVIEWABLE.has(ext);
     const actions = el("div", { class: "actions" });
 
-    actions.append(
-      el("button", {
-        class: "btn primary small",
-        onclick: async (e) => {
-          e.target.disabled = true;
-          try {
-            const url = await getFileUrl(exam);
-            const a = el("a", { href: url, download: exam.file_name, target: "_blank", rel: "noopener" });
-            document.body.append(a);
-            a.click();
-            a.remove();
-          } catch (err) {
-            alert(err.message);
-          } finally {
-            e.target.disabled = false;
-          }
-        },
-      }, t("card.download"))
-    );
-
-    if (isPending) {
+    if (canPreview) {
       actions.append(
-        el("button", {
-          class: "btn small ok-btn",
-          onclick: async (e) => {
-            e.target.disabled = true;
-            try {
-              await approveExam(exam);
-              exam.status = "approved";
-              renderExams();
-            } catch (err) {
-              alert(err.message);
-              e.target.disabled = false;
-            }
+        el(
+          "button",
+          {
+            type: "button",
+            class: "btn subtle small",
+            onclick: async (e) => {
+              const btn = e.currentTarget;
+              btn.disabled = true;
+              try {
+                const url = await getFileUrl(exam);
+                openPreviewModal({ title: exam.title, url, ext, fileName: exam.file_name });
+              } catch (err) {
+                alert(err.message);
+              } finally {
+                btn.disabled = false;
+              }
+            },
           },
-        }, t("card.approve"))
+          icon("eye", 14),
+          t("card.preview")
+        )
       );
     }
 
     actions.append(
-      el("button", {
-        class: "btn small danger",
-        onclick: async () => {
-          if (!confirm(t("card.confirmDelete"))) return;
-          try {
-            await deleteExam(exam);
-            exams = exams.filter((x) => x.id !== exam.id);
-            renderExams();
-          } catch (err) {
-            alert(err.message);
-          }
+      el(
+        "button",
+        {
+          type: "button",
+          class: "btn primary small",
+          onclick: async (e) => {
+            const btn = e.currentTarget;
+            btn.disabled = true;
+            try {
+              const url = await getFileUrl(exam);
+              const a = el("a", { href: url, download: exam.file_name, target: "_blank", rel: "noopener" });
+              document.body.append(a);
+              a.click();
+              a.remove();
+            } catch (err) {
+              alert(err.message);
+            } finally {
+              btn.disabled = false;
+            }
+          },
         },
-      }, t("card.delete"))
+        icon("download", 14),
+        t("card.download")
+      )
     );
 
+    if (isPending) {
+      actions.append(
+        el(
+          "button",
+          {
+            type: "button",
+            class: "btn small ok-btn",
+            onclick: async (e) => {
+              const btn = e.currentTarget;
+              btn.disabled = true;
+              try {
+                await approveExam(exam);
+                exam.status = "approved";
+                renderExams();
+              } catch (err) {
+                alert(err.message);
+                btn.disabled = false;
+              }
+            },
+          },
+          icon("check", 14),
+          t("card.approve")
+        )
+      );
+    }
+
+    actions.append(
+      el(
+        "button",
+        {
+          type: "button",
+          class: "btn small danger",
+          onclick: async () => {
+            if (!confirm(t("card.confirmDelete"))) return;
+            try {
+              await deleteExam(exam);
+              exams = exams.filter((x) => x.id !== exam.id);
+              renderExams();
+            } catch (err) {
+              alert(err.message);
+            }
+          },
+        },
+        icon("trash", 14),
+        t("card.delete")
+      )
+    );
+
+    const topRow = el(
+      "div",
+      { class: "card-top" },
+      el("span", { class: `file-tag ${ext}` }, icon("file", 12), (ext || "FILE").toUpperCase()),
+      el("span", { class: `badge ${isPending ? "pending" : "ok"}` }, t(isPending ? "badge.pending" : "badge.approved"))
+    );
+
+    const termStr = `${exam.semester ? label("sem", exam.semester) : ""} ${exam.year}`.trim();
     const meta = el(
       "div",
       { class: "meta" },
-      [exam.subject_code, label("type", exam.exam_type), `${exam.semester ? label("sem", exam.semester) : ""} ${exam.year}`.trim()]
-        .filter(Boolean)
-        .join(" · "),
-      " ",
-      el("span", { class: `badge ${isPending ? "pending" : "ok"}` }, t(isPending ? "badge.pending" : "badge.approved"))
+      el("span", { class: "subject-chip" }, icon("book", 13), exam.subject_code),
+      el("span", {}, `· ${label("type", exam.exam_type)}${termStr ? ` · ${termStr}` : ""}`)
     );
 
     const by = t("card.by", {
@@ -124,11 +179,11 @@ async function runAdmin(currentUser) {
     return el(
       "article",
       { class: `card ${isPending ? "card-pending" : ""}` },
-      meta,
+      topRow,
       el("h3", {}, exam.title),
-      el("p", { class: "desc" }, exam.description || ""),
-      el("div", { class: "by" }, `${by} · ${exam.file_name}`),
-      actions
+      meta,
+      exam.description ? el("p", { class: "desc" }, exam.description) : null,
+      el("div", { class: "card-foot" }, el("div", { class: "by" }, `${by} · ${exam.file_name}`), actions)
     );
   }
 
@@ -173,16 +228,18 @@ async function runAdmin(currentUser) {
           el(
             "button",
             {
+              type: "button",
               class: `btn small ${u.banned ? "ok-btn" : "danger"}`,
               onclick: async (e) => {
-                e.target.disabled = true;
+                const btn = e.currentTarget;
+                btn.disabled = true;
                 try {
                   await setUserBanned(u.id, !u.banned);
                   u.banned = !u.banned;
                   renderUsers();
                 } catch (err) {
                   alert(err.message);
-                  e.target.disabled = false;
+                  btn.disabled = false;
                 }
               },
             },
