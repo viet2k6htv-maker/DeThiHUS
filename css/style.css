@@ -1057,6 +1057,349 @@ input:focus, select:focus, textarea:focus {
   display: none !important;
 }
 
+/* ---------- Study / Revision ---------- */
+.study-narrow {
+  max-width: 760px;
+  margin: 1.75rem auto 3rem;
+}
+
+.study-note {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent-text);
+  border-radius: var(--radius-sm);
+  padding: .65rem .9rem;
+  font-size: .86rem;
+  margin: 0 0 1rem;
+}
+
+.link-back {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin-bottom: .85rem;
+  font: inherit;
+  font-size: .88rem;
+  color: var(--accent-text);
+  cursor: pointer;
+}
+
+.link-back:hover {
+  text-decoration: underline;
+}
+
+.study-title {
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+  margin: .6rem 0 .25rem;
+  color: var(--text-strong);
+}
+
+.study-meta {
+  color: var(--muted);
+  font-size: .9rem;
+  margin: 0 0 .5rem;
+}
+
+.study-field {
+  margin-top: 1.15rem;
+}
+
+.study-label {
+  font-size: .76rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--muted);
+  margin-bottom: .45rem;
+}
+
+.subject-bar.flush {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.study-radio {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .55rem .75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  margin-bottom: .45rem;
+  font-size: .9rem;
+  cursor: pointer;
+}
+
+.study-radio input {
+  width: auto;
+  accent-color: var(--accent);
+}
+
+.study-radio:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.study-actions {
+  margin-top: 1.35rem;
+}
+
+.study-actions.center {
+  justify-content: center;
+}
+
+.run-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: .45rem;
+}
+
+.progress-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--accent) 0%, #4a8bc7 100%);
+  transition: width .25s ease;
+}
+
+.question-card {
+  padding: 1.5rem 1.6rem;
+}
+
+.question-text {
+  font-size: 1.08rem;
+  line-height: 1.55;
+  font-weight: 600;
+  color: var(--text-strong);
+  margin: .75rem 0 1.1rem;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  width: 100%;
+  text-align: left;
+  padding: .75rem .9rem;
+  margin-bottom: .55rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  color: var(--text);
+  font: inherit;
+  font-size: .93rem;
+  cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+
+.option:hover:not(:disabled) {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.option:disabled {
+  cursor: default;
+}
+
+.option-letter {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .78rem;
+  font-weight: 700;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--muted);
+}
+
+.option-text {
+  padding-top: .15rem;
+}
+
+.option.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.option.selected .option-letter {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.option.correct {
+  border-color: var(--ok-border);
+  background: var(--ok-soft);
+}
+
+.option.correct .option-letter {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #ffffff;
+}
+
+.option.wrong {
+  border-color: var(--danger-border);
+  background: var(--danger-soft);
+}
+
+.option.wrong .option-letter {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #ffffff;
+}
+
+.feedback {
+  margin: .5rem 0 0;
+  font-size: .9rem;
+  font-weight: 500;
+  min-height: 1.3em;
+}
+
+.feedback.ok {
+  color: var(--ok);
+}
+
+.feedback.bad {
+  color: var(--danger);
+}
+
+.essay-input {
+  margin-bottom: .85rem;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.model-answer {
+  border-left: 3px solid var(--accent);
+  background: var(--surface-alt);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: .8rem 1rem;
+  margin: .25rem 0 1rem;
+}
+
+.model-answer-text {
+  white-space: pre-line;
+  font-size: .92rem;
+  line-height: 1.6;
+}
+
+.btn.is-picked {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+
+.run-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: .75rem;
+  margin: 1rem 0;
+}
+
+.navigator {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+}
+
+.nav-dot {
+  width: 34px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: .78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nav-dot.done {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent-text);
+}
+
+.nav-dot.right {
+  background: var(--ok-soft);
+  border-color: var(--ok-border);
+  color: var(--ok);
+}
+
+.nav-dot.miss {
+  background: var(--danger-soft);
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
+.nav-dot.current {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.result-card {
+  text-align: center;
+}
+
+.result-percent {
+  font-family: var(--font-serif);
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--accent-text);
+  margin-top: .35rem;
+}
+
+.result-score {
+  font-weight: 600;
+  margin: .25rem 0 .5rem;
+}
+
+.review-list {
+  display: grid;
+  gap: .7rem;
+}
+
+.review-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: .9rem 1rem;
+  display: grid;
+  gap: .3rem;
+  font-size: .9rem;
+}
+
+.review-q {
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.review-bad {
+  color: var(--danger);
+}
+
+.review-ok {
+  color: var(--ok);
+}
+
 @media (max-width: 720px) {
   .hero-academic {
     padding: 1.4rem 1.2rem;

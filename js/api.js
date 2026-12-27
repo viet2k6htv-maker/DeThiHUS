@@ -340,3 +340,104 @@ export async function listExams() {
   const [catalog, uploaded] = await Promise.all([loadCatalog(), backend.listExams()]);
   return [...uploaded, ...catalog];
 }
+
+/* ---------- Study (revision) progress ----------
+   Signed-in members on Supabase: saved to study_progress / study_attempts.
+   Everyone else: saved in this browser's localStorage. */
+function localStudyKey(user) {
+  return `dt_study_${user ? user.id : "guest"}`;
+}
+
+function readLocalStudy(user) {
+  const store = read(localStudyKey(user), null);
+  return store && store.progress && store.attempts ? store : { progress: {}, attempts: [] };
+}
+
+export function studySavesToCloud(user) {
+  return Boolean(useSupabase && user);
+}
+
+export async function getStudyProgress(setId) {
+  const user = await getUser();
+  if (studySavesToCloud(user)) {
+    try {
+      const sb = await getSb();
+      const { data, error } = await sb
+        .from("study_progress")
+        .select("question_id,last_correct,wrong_count")
+        .eq("user_id", user.id)
+        .eq("set_id", setId);
+      if (error) throw new Error(error.message);
+      return Object.fromEntries(
+        data.map((r) => [r.question_id, { last_correct: r.last_correct, wrong_count: r.wrong_count }])
+      );
+    } catch {
+      return readLocalStudy(user).progress[setId] || {};
+    }
+  }
+  return readLocalStudy(user).progress[setId] || {};
+}
+
+/** results: [{ id, correct }] */
+export async function saveStudySession(setId, mode, results) {
+  const user = await getUser();
+  const score = results.filter((r) => r.correct).length;
+  const total = results.length;
+  const prev = await getStudyProgress(setId);
+  const now = new Date().toISOString();
+  const rows = results.map((r) => ({
+    question_id: r.id,
+    last_correct: r.correct,
+    wrong_count: ((prev[r.id] && prev[r.id].wrong_count) || 0) + (r.correct ? 0 : 1),
+  }));
+
+  if (studySavesToCloud(user)) {
+    try {
+      const sb = await getSb();
+      if (rows.length) {
+        const up = await sb
+          .from("study_progress")
+          .upsert(rows.map((r) => ({ ...r, user_id: user.id, set_id: setId, updated_at: now })));
+        if (up.error) throw new Error(up.error.message);
+      }
+      const ins = await sb.from("study_attempts").insert({ user_id: user.id, set_id: setId, mode, score, total });
+      if (ins.error) throw new Error(ins.error.message);
+      return { score, total, savedTo: "cloud" };
+    } catch {
+      // Fall back to local browser storage if study tables haven't been created yet
+    }
+  }
+
+  const store = readLocalStudy(user);
+  const setProgress = { ...(store.progress[setId] || {}) };
+  for (const r of rows) setProgress[r.question_id] = { last_correct: r.last_correct, wrong_count: r.wrong_count };
+  store.progress[setId] = setProgress;
+  store.attempts.push({ set_id: setId, mode, score, total, created_at: now });
+  store.attempts = store.attempts.slice(-200);
+  write(localStudyKey(user), store);
+  return { score, total, savedTo: "local" };
+}
+
+export async function listStudyAttempts(setId, limit = 5) {
+  const user = await getUser();
+  if (studySavesToCloud(user)) {
+    try {
+      const sb = await getSb();
+      const { data, error } = await sb
+        .from("study_attempts")
+        .select("set_id,mode,score,total,created_at")
+        .eq("user_id", user.id)
+        .eq("set_id", setId)
+        .order("created_at", { ascending: false })
+        .limit(limit);
+      if (error) throw new Error(error.message);
+      return data;
+    } catch {
+      // Fall back to local browser storage if study tables haven't been created yet
+    }
+  }
+  return readLocalStudy(user)
+    .attempts.filter((a) => a.set_id === setId)
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))
+    .slice(0, limit);
+}

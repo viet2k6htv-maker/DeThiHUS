@@ -137,6 +137,7 @@ export async function initLayout(active) {
   const nav = document.getElementById("nav");
   const links = [
     ["index.html", t("nav.exams"), "home"],
+    ["study.html", t("nav.study"), "study"],
     ["upload.html", t("nav.upload"), "upload"],
   ];
   if (user && user.isAdmin) {

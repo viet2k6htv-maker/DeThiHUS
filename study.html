@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="title.study">Ôn tập & Luyện đề — Thư viện Đề thi</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a href="index.html" class="brand" data-i18n="brand">Thư viện Đề thi</a>
+      <nav id="nav" class="nav"></nav>
+    </div>
+  </header>
+  <div id="banner" class="banner" hidden></div>
+
+  <main class="wrap">
+    <!-- 1. Choose a question set -->
+    <section id="setsView">
+      <section class="hero-academic">
+        <div class="hero-copy">
+          <div class="eyebrow-pill" data-i18n="study.eyebrow"></div>
+          <h1 data-i18n="study.title"></h1>
+          <p data-i18n="study.sub"></p>
+        </div>
+      </section>
+      <p id="loginHint" class="study-note" hidden></p>
+      <p id="setsStatus" class="msg" aria-live="polite"></p>
+      <div id="setsList" class="grid"></div>
+    </section>
+
+    <!-- 2. Configure a session -->
+    <section id="setupView" class="study-narrow" hidden>
+      <button type="button" class="link-back" id="backToSets" data-i18n="study.back"></button>
+      <div class="panel">
+        <div class="card-top">
+          <span id="setupType" class="type-tag"></span>
+          <span id="setupSubject" class="subject-chip"></span>
+        </div>
+        <h1 id="setupTitle" class="study-title"></h1>
+        <p id="setupProgress" class="study-meta"></p>
+        <p id="setupForecast" class="study-note" hidden data-i18n="study.forecastNote"></p>
+
+        <div class="study-field">
+          <div class="study-label" data-i18n="study.topics"></div>
+          <div id="topicPills" class="subject-bar flush"></div>
+        </div>
+
+        <div class="study-field">
+          <div class="study-label" data-i18n="study.howMany"></div>
+          <div id="countPills" class="subject-bar flush"></div>
+        </div>
+
+        <div class="study-field" id="modeField">
+          <div class="study-label" data-i18n="study.mode"></div>
+          <label class="study-radio"><input type="radio" name="mode" value="practice" checked /> <span data-i18n="study.modePractice"></span></label>
+          <label class="study-radio"><input type="radio" name="mode" value="test" /> <span data-i18n="study.modeTest"></span></label>
+        </div>
+
+        <div class="actions study-actions">
+          <button type="button" class="btn primary" id="startBtn" data-i18n="study.start"></button>
+          <button type="button" class="btn subtle" id="reviewWrongBtn"></button>
+        </div>
+        <p id="setupStatus" class="msg" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- 3. Answer questions -->
+    <section id="runView" class="study-narrow" hidden>
+      <div class="run-head">
+        <span id="runCounter" class="study-meta"></span>
+        <button type="button" class="link-btn" id="quitBtn" data-i18n="study.quit"></button>
+      </div>
+      <div class="progress-track"><div id="runBar" class="progress-fill"></div></div>
+
+      <article class="panel question-card">
+        <div class="card-top">
+          <span id="runTopic" class="type-tag"></span>
+          <span id="runForecast" class="badge pending" hidden data-i18n="study.forecast"></span>
+        </div>
+        <h2 id="runQuestion" class="question-text"></h2>
+        <div id="runBody"></div>
+        <p id="runFeedback" class="feedback" aria-live="polite"></p>
+      </article>
+
+      <div class="run-nav">
+        <button type="button" class="btn" id="prevBtn" data-i18n="study.prev"></button>
+        <button type="button" class="btn primary" id="nextBtn"></button>
+      </div>
+      <div id="navigator" class="navigator" aria-label="Questions"></div>
+    </section>
+
+    <!-- 4. Results -->
+    <section id="resultView" class="study-narrow" hidden>
+      <div class="panel result-card">
+        <div class="study-label" data-i18n="study.resultTitle"></div>
+        <div id="resultPercent" class="result-percent"></div>
+        <div id="resultScore" class="result-score"></div>
+        <p id="resultMsg" class="study-meta"></p>
+        <p id="resultSaved" class="msg"></p>
+        <div class="actions study-actions center">
+          <button type="button" class="btn primary" id="retryWrongBtn"></button>
+          <button type="button" class="btn subtle" id="newRoundBtn" data-i18n="study.newRound"></button>
+          <button type="button" class="btn" id="otherSetBtn" data-i18n="study.otherSet"></button>
+        </div>
+      </div>
+      <h2 id="reviewHeading" class="subhead"></h2>
+      <div id="reviewList" class="review-list"></div>
+    </section>
+  </main>
+
+  <script type="module" src="js/study.js"></script>
+</body>
+</html>
