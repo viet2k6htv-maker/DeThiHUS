@@ -298,12 +298,40 @@ const localBackend = {
   },
 };
 
+const META_FIELDS = ["title", "subject_code", "exam_type", "semester", "year"];
+async function loadMetaOverrides() {
+  if (!useSupabase) return {};
+  try {
+    const sb = await getSb();
+    const { data, error } = await sb.from("exam_meta").select("*");
+    if (error) return {};
+    return Object.fromEntries(data.map((r) => [r.file, r]));
+  } catch {
+    return {};
+  }
+}
+
+/** Admin only. patch: subset of title, subject_code, exam_type, semester, year. */
+export async function updateExamMeta(exam, patch) {
+  if (!useSupabase) throw new Error(t("err.adminOnly"));
+  const sb = await getSb();
+  const { error } = exam.file_url
+    ? await sb.from("exam_meta").upsert({ file: exam.file_name, ...patch, updated_at: new Date().toISOString() })
+    : await sb.from("exams").update(patch).eq("id", exam.id);
+  if (error) throw new Error(error.message);
+}
+
 /* ---------- Static catalog (files shipped with the site: catalog.json + files/) ---------- */
 export async function loadCatalog() {
   try {
     const res = await fetch("catalog.json", { cache: "no-cache" });
     if (!res.ok) return [];
     const items = await res.json();
+    const overrides = await loadMetaOverrides();
+    for (const i of items) {
+      const o = overrides[i.file];
+      if (o) for (const k of META_FIELDS) if (o[k] != null) i[k] = o[k];
+    }
     return items.map((i) => ({
       id: "static-" + i.file,
       title: i.title,

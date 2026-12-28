@@ -1422,3 +1422,14 @@ input:focus, select:focus, textarea:focus {
     padding: .65rem 0;
   }
 }
+
+/* ---------- Admin edit ---------- */
+.pick { width: auto; margin: 0 .2rem 0 0; accent-color: var(--accent); cursor: pointer; }
+.modal-card.compact { height: auto; max-width: 540px; }
+.edit-form { padding: 1.1rem 1.2rem 1.2rem; }
+.bulk-bar {
+  position: fixed; left: 50%; bottom: 1.25rem; transform: translateX(-50%); z-index: 50;
+  display: flex; align-items: center; gap: .6rem; padding: .55rem .8rem;
+  background: var(--surface); border: 1px solid var(--border-strong); border-radius: 999px;
+  box-shadow: var(--shadow-md); font-size: .88rem; font-weight: 500;
+}

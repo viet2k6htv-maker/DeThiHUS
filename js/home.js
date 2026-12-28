@@ -1,5 +1,5 @@
-import { listExams, loadCatalog, getFileUrl, deleteExam, approveExam, fileExt } from "./api.js";
-import { el, icon, initLayout, openPreviewModal } from "./ui.js";
+import { listExams, loadCatalog, getFileUrl, deleteExam, approveExam, fileExt, updateExamMeta } from "./api.js";
+import { el, icon, initLayout, openPreviewModal, showMessage } from "./ui.js";
 import { t, label, dateLocale } from "./i18n.js";
 
 const user = await initLayout("home");
@@ -19,6 +19,9 @@ const type = document.getElementById("type");
 const PREVIEWABLE = new Set(["pdf", "png", "jpg", "jpeg"]);
 let exams = [];
 let selectedSubject = "";
+const selected = new Set();
+let lastFiltered = [];
+const isAdmin = Boolean(user && user.isAdmin);
 
 function updateStats() {
   const subjects = new Set(exams.map((e) => e.subject_code).filter(Boolean));
@@ -190,6 +193,10 @@ function card(exam) {
     );
   }
 
+  if (isAdmin) {
+    actions.append(el("button", { type: "button", class: "btn small", onclick: () => openEditor([exam]) }, t("edit.btn")));
+  }
+
   const topRow = el(
     "div",
     { class: "card-top" },
@@ -200,6 +207,17 @@ function card(exam) {
       label("type", exam.exam_type)
     )
   );
+
+  if (isAdmin) {
+    const cb = el("input", { type: "checkbox", class: "pick", title: t("edit.select") });
+    cb.checked = selected.has(exam.id);
+    cb.addEventListener("change", () => {
+      if (cb.checked) selected.add(exam.id);
+      else selected.delete(exam.id);
+      updateBulkBar();
+    });
+    topRow.prepend(cb);
+  }
 
   const termStr = `${exam.semester ? label("sem", exam.semester) : ""} ${exam.year}`.trim();
   const metaRow = el(
@@ -237,6 +255,7 @@ function render() {
   );
   list.textContent = "";
   filtered.forEach((e) => list.append(card(e)));
+  lastFiltered = filtered;
 
   if (resultsCount) {
     resultsCount.textContent = t("home.resultsCount", {
@@ -270,3 +289,109 @@ try {
     render();
   })
 );
+
+/* ---------- Admin: edit one or many documents ---------- */
+const bulkBar = el("div", { class: "bulk-bar", hidden: "" });
+document.body.append(bulkBar);
+
+function updateBulkBar() {
+  bulkBar.textContent = "";
+  bulkBar.hidden = selected.size === 0;
+  if (!selected.size) return;
+  bulkBar.append(
+    el("span", {}, t("edit.selected", { n: selected.size })),
+    el("button", { type: "button", class: "btn primary small", onclick: () => openEditor(exams.filter((e) => selected.has(e.id))) }, t("edit.bulk")),
+    el("button", { type: "button", class: "btn small", onclick: () => { selected.clear(); updateBulkBar(); render(); } }, t("edit.clear"))
+  );
+}
+
+function openEditor(items) {
+  const single = items.length === 1;
+  const ex = items[0];
+  const KEEP = "__keep";
+  const subjects = [...new Set(exams.map((e) => e.subject_code).filter(Boolean))].sort();
+  const select = (values, prefix, current) => {
+    const s = el("select", {});
+    if (!single) s.append(el("option", { value: KEEP }, t("edit.keep")));
+    for (const v of values) {
+      const o = el("option", { value: v }, v ? label(prefix, v) : "—");
+      if (single && v === (current || "")) o.selected = true;
+      s.append(o);
+    }
+    return s;
+  };
+  const fTitle = el("input", { type: "text" });
+  fTitle.value = ex.title || "";
+  const fSubj = el("input", { type: "text", list: "subjList", placeholder: single ? "" : t("edit.keep") });
+  if (single) fSubj.value = ex.subject_code || "";
+  const fType = select(["Final", "Midterm", "Quiz", "Practice", "Outline"], "type", ex.exam_type);
+  const fSem = select(["", "HK1", "HK2", "HK Hè"], "sem", ex.semester);
+  const fYear = el("input", { type: "text", placeholder: single ? "2024-2025" : t("edit.keep") });
+  if (single) fYear.value = ex.year || "";
+  const msg = el("p", { class: "msg" });
+  const saveBtn = el("button", { type: "submit", class: "btn primary" }, t("edit.save"));
+  const field = (key, input) => el("label", {}, el("span", {}, t(key)), input);
+
+  const form = el(
+    "form",
+    { class: "form edit-form" },
+    single ? field("upload.fieldTitle", fTitle) : null,
+    field("upload.subject", fSubj),
+    el("datalist", { id: "subjList" }, ...subjects.map((s) => el("option", { value: s }))),
+    el("div", { class: "row" }, field("upload.type", fType), field("upload.semester", fSem)),
+    field("upload.year", fYear),
+    el("div", { class: "actions" }, saveBtn, el("button", { type: "button", class: "btn", onclick: () => modal.remove() }, t("edit.cancel"))),
+    msg
+  );
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const patch = {};
+    if (single && fTitle.value.trim()) patch.title = fTitle.value.trim();
+    if (fSubj.value.trim()) patch.subject_code = fSubj.value.trim();
+    if (fType.value !== KEEP) patch.exam_type = fType.value;
+    if (fSem.value !== KEEP) patch.semester = fSem.value;
+    const y = fYear.value.trim();
+    if (y && !/^\d{4}-\d{4}$/.test(y)) return showMessage(msg, t("upload.badYear"));
+    if (y || single) patch.year = y;
+    if (!Object.keys(patch).length) return modal.remove();
+    saveBtn.disabled = true;
+    try {
+      for (const x of items) {
+        await updateExamMeta(x, patch);
+        Object.assign(x, patch);
+      }
+      selected.clear();
+      modal.remove();
+      updateStats();
+      renderSubjectPills();
+      render();
+      updateBulkBar();
+    } catch (err) {
+      showMessage(msg, err.message);
+      saveBtn.disabled = false;
+    }
+  });
+
+  const title = single ? t("edit.title") : t("edit.bulkTitle", { n: items.length });
+  const modal = el(
+    "div",
+    { class: "modal-backdrop", onclick: (e) => { if (e.target === modal) modal.remove(); } },
+    el("div", { class: "modal-card compact" }, el("div", { class: "modal-head" }, el("div", { class: "modal-title" }, title)), form)
+  );
+  document.body.append(modal);
+}
+
+if (isAdmin && resultsCount) {
+  resultsCount.after(
+    el("button", {
+      type: "button",
+      class: "link-btn",
+      onclick: () => {
+        lastFiltered.forEach((e) => selected.add(e.id));
+        updateBulkBar();
+        render();
+      },
+    }, t("edit.selectVisible"))
+  );
+}
