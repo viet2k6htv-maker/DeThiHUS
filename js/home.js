@@ -1,28 +1,74 @@
 import { listExams, loadCatalog, getFileUrl, deleteExam, approveExam, fileExt, updateExamMeta } from "./api.js";
 import { el, icon, initLayout, openPreviewModal, showMessage } from "./ui.js";
-import { t, label, dateLocale } from "./i18n.js";
+import { t, label } from "./i18n.js";
 
 const user = await initLayout("home");
-const heroUploadBtn = document.getElementById("heroUploadBtn");
-if (heroUploadBtn) {
-  heroUploadBtn.prepend(icon("upload", 16));
-}
+const isAdmin = Boolean(user && user.isAdmin);
+const $ = (id) => document.getElementById(id);
 
-const list = document.getElementById("list");
-const status = document.getElementById("status");
-const resultsCount = document.getElementById("resultsCount");
-const subjectBar = document.getElementById("subjectBar");
-const search = document.getElementById("search");
-const semester = document.getElementById("semester");
-const type = document.getElementById("type");
+const heroUploadBtn = $("heroUploadBtn");
+if (heroUploadBtn) heroUploadBtn.prepend(icon("upload", 15));
 
 const PREVIEWABLE = new Set(["pdf", "png", "jpg", "jpeg"]);
 const BASE_TYPES = ["Final", "Midterm", "Quiz", "Practice", "Exercise", "Lecture", "Textbook", "Lab", "Outline"];
+
+const COURSE_CODES = {
+  "Hóa đại cương": "CHE1051, CHE1091",
+  "Hoá Đại cương 1 + 2": "CHE1051, CHE1052",
+  "Hữu cơ 1 + 2": "CHE2030, CHE2031",
+  "Vật liệu vô cơ": "CHE3020",
+  "Cơ sở hóa vật liệu": "CHE3021",
+  "PP phân tích cấu trúc trong Vô cơ": "CHE3025",
+  "TT Đất hiếm": "CHE3028",
+  "Các PP phân tích CT & ĐL": "CHE3012",
+  "Báo cáo TTĐL": "CHE2015",
+  "Thực tập Hóa lý 1": "CHE2021",
+  "Thực tập Hoá lý 2": "CHE2022",
+  "Hóa Kỹ thuật": "CHE3040",
+  "Giải tích 2": "MAT1092",
+  "Đại số tuyến tính": "MAT1093",
+  "Triết học": "PHI1006",
+  "KTCT Mác - Lênin": "PEC1008",
+  "Lịch sử Đảng": "HIS1001",
+};
+
+const GROUP_ORDER = [
+  "grp.genChem",
+  "grp.orgChem",
+  "grp.inorgChem",
+  "grp.analChem",
+  "grp.physChem",
+  "grp.mathSci",
+  "grp.politics",
+  "grp.other",
+];
+
+function groupOfSubject(subj) {
+  const s = (subj || "").toLowerCase();
+  if (/(hóa|hoá)\s*đại\s*cương/.test(s)) return "grp.genChem";
+  if (/hữu\s*cơ|polime|polymer/.test(s)) return "grp.orgChem";
+  if (/vô\s*cơ|vật\s*liệu|đất\s*hiếm|tinh\s*thể|phức\s*chất/.test(s)) return "grp.inorgChem";
+  if (/phân\s*tích\s*ct|định\s*lượng|ttđl|sắc\s*k[ýí]|quang\s*phổ|hóa\s*phân\s*tích/.test(s)) return "grp.analChem";
+  if (/(hóa|hoá)\s*lý|k[ỹĩ]\s*thuật|điện\s*(hóa|hoá)|nhiệt\s*động/.test(s)) return "grp.physChem";
+  if (/giải\s*tích|đại\s*số|toán|xác\s*suất|vật\s*lý/.test(s)) return "grp.mathSci";
+  if (/triết|lịch\s*sử\s*đảng|ktct|kinh\s*tế\s*chính\s*trị|tư\s*tưởng/.test(s)) return "grp.politics";
+  return "grp.other";
+}
+
 let exams = [];
-let selectedSubject = "";
+let activeSubject = null;
 const selected = new Set();
 let lastFiltered = [];
-const isAdmin = Boolean(user && user.isAdmin);
+
+const subjectsView = $("subjectsView");
+const subjectDetailView = $("subjectDetailView");
+const disciplineGroups = $("disciplineGroups");
+const yearGroups = $("yearGroups");
+const subjectSearch = $("subjectSearch");
+const search = $("search");
+const type = $("type");
+const status = $("status");
+const detailStatus = $("detailStatus");
 
 function allTypes() {
   const extra = [...new Set(exams.map((e) => e.exam_type).filter((x) => x && !BASE_TYPES.includes(x)))].sort();
@@ -40,277 +86,330 @@ function renderTypeFilter() {
   }
 }
 
-function updateStats() {
-  const subjects = new Set(exams.map((e) => e.subject_code).filter(Boolean));
-  const outlines = exams.filter((e) => e.exam_type === "Outline").length;
-  document.getElementById("statTotal").textContent = String(exams.length);
-  document.getElementById("statSubjects").textContent = String(subjects.size);
-  document.getElementById("statExams").textContent = String(exams.length - outlines);
-  document.getElementById("statOutlines").textContent = String(outlines);
+/* ---------- Navigation between Level 1 & Level 2 ---------- */
+function currentSubjectFromUrl() {
+  const params = new URLSearchParams(location.search);
+  return params.get("mon") || null;
 }
 
-function renderSubjectPills() {
-  const counts = new Map();
+function openSubject(subj, push = true) {
+  activeSubject = subj;
+  selected.clear();
+  updateBulkBar();
+  if (push) {
+    const url = subj ? `?mon=${encodeURIComponent(subj)}` : location.pathname;
+    history.pushState({ mon: subj }, "", url);
+  }
+  renderView();
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener("popstate", () => {
+  activeSubject = currentSubjectFromUrl();
+  selected.clear();
+  updateBulkBar();
+  renderView();
+});
+
+$("backAllLink").addEventListener("click", (e) => {
+  e.preventDefault();
+  openSubject(null);
+});
+
+/* ---------- Level 1: Subjects grouped by discipline ---------- */
+function renderSubjectsView() {
+  subjectsView.hidden = false;
+  subjectDetailView.hidden = true;
+
+  const subjCounts = new Map();
   for (const e of exams) {
-    const key = e.subject_code || "—";
-    counts.set(key, (counts.get(key) || 0) + 1);
+    const s = e.subject_code || "Chưa phân loại";
+    subjCounts.set(s, (subjCounts.get(s) || 0) + 1);
   }
-  const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  $("archiveSummary").textContent = t("home.summary", {
+    docs: exams.length,
+    subjects: subjCounts.size,
+  });
 
-  subjectBar.textContent = "";
-  const makePill = (subj, labelText, count) =>
-    el(
-      "button",
-      {
-        type: "button",
-        class: `subject-pill ${selectedSubject === subj ? "active" : ""}`,
-        onclick: () => {
-          selectedSubject = selectedSubject === subj ? "" : subj;
-          renderSubjectPills();
-          render();
-        },
-      },
-      labelText,
-      el("span", { class: "subject-count" }, `(${count})`)
+  const q = subjectSearch.value.trim().toLowerCase();
+  disciplineGroups.textContent = "";
+
+  // If user typed a search query on Level 1, show matching subjects AND matching exam rows
+  const buckets = new Map(GROUP_ORDER.map((g) => [g, []]));
+  for (const [subj, count] of subjCounts.entries()) {
+    const code = COURSE_CODES[subj] || "";
+    if (q && !subj.toLowerCase().includes(q) && !code.toLowerCase().includes(q)) continue;
+    buckets.get(groupOfSubject(subj)).push({ subj, count, code });
+  }
+
+  let anyRendered = false;
+  for (const gKey of GROUP_ORDER) {
+    const rows = buckets.get(gKey);
+    if (!rows.length) continue;
+    anyRendered = true;
+    rows.sort((a, b) => a.subj.localeCompare(b.subj, "vi"));
+
+    const ul = el("div", { class: "gdh-list" });
+    for (const r of rows) {
+      ul.append(
+        el(
+          "a",
+          {
+            href: `?mon=${encodeURIComponent(r.subj)}`,
+            class: "gdh-row gdh-subject-row",
+            onclick: (e) => {
+              e.preventDefault();
+              openSubject(r.subj);
+            },
+          },
+          el("span", { class: "gdh-subj-name" }, r.subj),
+          el("span", { class: "gdh-subj-right" },
+            r.code ? el("span", { class: "gdh-code" }, r.code) : null,
+            el("span", { class: "gdh-count" }, t("home.itemUnit", { n: r.count }))
+          )
+        )
+      );
+    }
+
+    disciplineGroups.append(
+      el("section", { class: "gdh-section" }, el("h2", { class: "gdh-h2" }, t(gKey)), ul)
     );
+  }
 
-  subjectBar.append(
-    el(
-      "button",
-      {
-        type: "button",
-        class: `subject-pill ${selectedSubject === "" ? "active" : ""}`,
-        onclick: () => {
-          selectedSubject = "";
-          renderSubjectPills();
-          render();
-        },
-      },
-      t("home.allSubjects"),
-      el("span", { class: "subject-count" }, `(${exams.length})`)
-    )
-  );
+  // Also show direct matching documents when searching from Level 1
+  if (q) {
+    const direct = exams.filter(
+      (e) => e.title.toLowerCase().includes(q) || (e.description || "").toLowerCase().includes(q)
+    );
+    if (direct.length) {
+      anyRendered = true;
+      const ul = el("div", { class: "gdh-list" });
+      direct.slice(0, 40).forEach((e) => ul.append(examRow(e, true)));
+      disciplineGroups.append(
+        el(
+          "section",
+          { class: "gdh-section" },
+          el("h2", { class: "gdh-h2" }, t("home.resultsCount", { shown: Math.min(40, direct.length), total: direct.length })),
+          ul
+        )
+      );
+    }
+  }
 
-  for (const [subj, count] of sorted) {
-    subjectBar.append(makePill(subj, subj, count));
+  if (!status.classList.contains("error")) {
+    status.textContent = anyRendered ? "" : t("home.noMatch");
   }
 }
 
-function card(exam) {
+/* ---------- Level 2: Exams in one subject grouped by Academic Year ---------- */
+function examRow(exam, showSubjPill = false) {
   const isStatic = Boolean(exam.file_url);
   const isPending = exam.status === "pending";
   const canDelete = !isStatic && user && (user.isAdmin || user.id === exam.uploader_id);
   const ext = fileExt(exam.file_name || "");
   const canPreview = PREVIEWABLE.has(ext);
+  const code = COURSE_CODES[exam.subject_code] ? COURSE_CODES[exam.subject_code].split(",")[0].trim() : "";
 
-  const actions = el("div", { class: "actions" });
+  const semText = exam.semester ? label("semShort", exam.semester) : t("home.unknownSem");
 
-  if (canPreview) {
-    actions.append(
-      el(
-        "button",
-        {
-          type: "button",
-          class: "btn subtle small",
-          onclick: async (e) => {
-            const btn = e.currentTarget;
-            btn.disabled = true;
-            try {
-              const url = await getFileUrl(exam);
-              openPreviewModal({ title: exam.title, url, ext, fileName: exam.file_name });
-            } catch (err) {
-              alert(err.message);
-            } finally {
-              btn.disabled = false;
-            }
-          },
-        },
-        icon("eye", 14),
-        t("card.preview")
-      )
-    );
-  }
+  const mainTitle = el(
+    "div",
+    { class: "gdh-exam-main" },
+    el("strong", { class: "gdh-exam-type" }, label("type", exam.exam_type)),
+    el("span", { class: "gdh-exam-title" }, exam.title),
+    showSubjPill ? el("span", { class: "gdh-pill" }, exam.subject_code) : null,
+    ext ? el("span", { class: `gdh-pill ext-${ext}` }, ext.toUpperCase()) : null,
+    isPending ? el("span", { class: "badge pending" }, t("badge.pending")) : null
+  );
 
-  actions.append(
+  const openDoc = async () => {
+    try {
+      const url = await getFileUrl(exam);
+      if (canPreview) {
+        openPreviewModal({ title: exam.title, url, ext, fileName: exam.file_name });
+      } else {
+        const a = el("a", { href: url, download: exam.file_name, target: "_blank", rel: "noopener" });
+        document.body.append(a);
+        a.click();
+        a.remove();
+      }
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
+  const right = el("div", { class: "gdh-exam-right" });
+  if (code) right.append(el("span", { class: "gdh-code" }, code));
+
+  right.append(
     el(
       "button",
       {
         type: "button",
-        class: "btn primary small",
+        class: "gdh-act",
+        title: t("card.download"),
         onclick: async (e) => {
-          const btn = e.currentTarget;
-          btn.disabled = true;
-          try {
-            const url = await getFileUrl(exam);
-            const a = el("a", { href: url, download: exam.file_name, target: "_blank", rel: "noopener" });
-            document.body.append(a);
-            a.click();
-            a.remove();
-          } catch (err) {
-            alert(err.message);
-          } finally {
-            btn.disabled = false;
-          }
+          e.stopPropagation();
+          const url = await getFileUrl(exam);
+          const a = el("a", { href: url, download: exam.file_name, target: "_blank", rel: "noopener" });
+          document.body.append(a);
+          a.click();
+          a.remove();
         },
       },
-      icon("download", 14),
-      t("card.download")
+      icon("download", 14)
     )
   );
 
-  if (!isStatic && isPending && user && user.isAdmin) {
-    actions.append(
+  if (!isStatic && isPending && isAdmin) {
+    right.append(
       el(
         "button",
         {
           type: "button",
-          class: "btn small ok-btn",
+          class: "gdh-act ok",
           onclick: async (e) => {
-            const btn = e.currentTarget;
-            btn.disabled = true;
-            try {
-              await approveExam(exam);
-              exam.status = "approved";
-              render();
-            } catch (err) {
-              alert(err.message);
-              btn.disabled = false;
-            }
+            e.stopPropagation();
+            await approveExam(exam);
+            exam.status = "approved";
+            renderView();
           },
         },
-        icon("check", 14),
         t("card.approve")
       )
     );
   }
 
-  if (canDelete) {
-    actions.append(
+  if (isAdmin) {
+    right.append(
       el(
         "button",
         {
           type: "button",
-          class: "btn small danger",
-          onclick: async () => {
-            if (!confirm(t("card.confirmDelete"))) return;
-            try {
-              await deleteExam(exam);
-              exams = exams.filter((x) => x.id !== exam.id);
-              updateStats();
-              renderTypeFilter();
-              renderSubjectPills();
-              render();
-            } catch (err) {
-              alert(err.message);
-            }
+          class: "gdh-act",
+          onclick: (e) => {
+            e.stopPropagation();
+            openEditor([exam]);
           },
         },
-        icon("trash", 14),
+        t("edit.btn")
+      )
+    );
+  }
+
+  if (canDelete) {
+    right.append(
+      el(
+        "button",
+        {
+          type: "button",
+          class: "gdh-act danger",
+          onclick: async (e) => {
+            e.stopPropagation();
+            if (!confirm(t("card.confirmDelete"))) return;
+            await deleteExam(exam);
+            exams = exams.filter((x) => x.id !== exam.id);
+            renderTypeFilter();
+            renderView();
+          },
+        },
         t("card.delete")
       )
     );
   }
 
-  if (isAdmin) {
-    actions.append(el("button", { type: "button", class: "btn small", onclick: () => openEditor([exam]) }, t("edit.btn")));
-  }
-
-  const topRow = el(
+  const row = el(
     "div",
-    { class: "card-top" },
-    el("span", { class: `file-tag ${ext}` }, icon("file", 12), (ext || "FILE").toUpperCase()),
-    el(
-      "span",
-      { class: `type-tag ${["Outline", "Lecture", "Textbook", "Lab"].includes(exam.exam_type) ? "outline" : ""}` },
-      label("type", exam.exam_type)
-    )
+    {
+      class: `gdh-row gdh-exam-row ${isPending ? "row-pending" : ""}`,
+      role: "button",
+      tabindex: "0",
+      onclick: openDoc,
+      onkeydown: (e) => {
+        if (e.key === "Enter") openDoc();
+      },
+    },
+    el("span", { class: "gdh-sem" }, semText),
+    mainTitle,
+    right
   );
 
   if (isAdmin) {
-    const cb = el("input", { type: "checkbox", class: "pick", title: t("edit.select") });
+    const cb = el("input", {
+      type: "checkbox",
+      class: "pick",
+      title: t("edit.select"),
+      onclick: (e) => e.stopPropagation(),
+    });
     cb.checked = selected.has(exam.id);
     cb.addEventListener("change", () => {
       if (cb.checked) selected.add(exam.id);
       else selected.delete(exam.id);
       updateBulkBar();
     });
-    topRow.prepend(cb);
+    row.prepend(cb);
   }
 
-  const termStr = `${exam.semester ? label("sem", exam.semester) : ""} ${exam.year}`.trim();
-  const metaRow = el(
-    "div",
-    { class: "meta" },
-    el("span", { class: "subject-chip" }, icon("book", 13), exam.subject_code)
-  );
-  if (termStr) metaRow.append(el("span", {}, `· ${termStr}`));
-  if (isPending) metaRow.append(el("span", { class: "badge pending" }, t("badge.pending")));
-
-  const by = t("card.by", {
-    name: exam.uploader_id ? exam.uploader_name : t("card.library"),
-    date: new Date(exam.created_at).toLocaleDateString(dateLocale()),
-  });
-
-  return el(
-    "article",
-    { class: `card ${isPending ? "card-pending" : ""}` },
-    topRow,
-    el("h3", {}, exam.title),
-    metaRow,
-    exam.description ? el("p", { class: "desc" }, exam.description) : null,
-    el("div", { class: "card-foot" }, el("div", { class: "by" }, by), actions)
-  );
+  return row;
 }
 
-function render() {
+function formatYearHeading(y) {
+  return y ? y.replace("-", "–") : t("home.unknownYear");
+}
+
+function renderSubjectDetailView() {
+  subjectsView.hidden = true;
+  subjectDetailView.hidden = false;
+
+  const subj = activeSubject;
+  $("crumbSubject").textContent = subj;
+  $("detailTitle").textContent = subj;
+
+  const allInSubj = exams.filter((e) => (e.subject_code || "Chưa phân loại") === subj);
+  const code = COURSE_CODES[subj];
+  $("detailMeta").textContent =
+    t("home.subMeta", { n: allInSubj.length }) + (code ? " " + t("home.codeLabel", { code }) : "");
+
   const q = search.value.trim().toLowerCase();
-  const filtered = exams.filter(
+  const filtered = allInSubj.filter(
     (e) =>
-      (!selectedSubject || e.subject_code === selectedSubject) &&
-      (!q || e.title.toLowerCase().includes(q) || e.subject_code.toLowerCase().includes(q)) &&
-      (!semester.value || e.semester === semester.value) &&
+      (!q || e.title.toLowerCase().includes(q) || (e.description || "").toLowerCase().includes(q)) &&
       (!type.value || e.exam_type === type.value)
   );
-  list.textContent = "";
-  filtered.forEach((e) => list.append(card(e)));
   lastFiltered = filtered;
 
-  if (resultsCount) {
-    resultsCount.textContent = t("home.resultsCount", {
-      shown: filtered.length,
-      total: exams.length,
-    });
+  // Group by academic year (newest first, empty year at the bottom)
+  const byYear = new Map();
+  for (const e of filtered) {
+    const y = (e.year || "").trim();
+    if (!byYear.has(y)) byYear.set(y, []);
+    byYear.get(y).push(e);
   }
-  if (!status.classList.contains("error")) {
-    status.className = "msg";
-    status.textContent = filtered.length ? "" : exams.length ? t("home.noMatch") : t("home.empty");
+  const years = [...byYear.keys()].sort((a, b) => {
+    if (!a) return 1;
+    if (!b) return -1;
+    return b.localeCompare(a);
+  });
+
+  yearGroups.textContent = "";
+  for (const y of years) {
+    const items = byYear.get(y);
+    const list = el("div", { class: "gdh-list" });
+    items.forEach((e) => list.append(examRow(e)));
+    yearGroups.append(
+      el("section", { class: "gdh-section" }, el("h2", { class: "gdh-h2" }, formatYearHeading(y)), list)
+    );
   }
+
+  detailStatus.textContent = filtered.length ? "" : allInSubj.length ? t("home.noMatch") : t("home.empty");
 }
 
-try {
-  exams = await listExams();
-  updateStats();
-  renderTypeFilter();
-  renderSubjectPills();
-  render();
-} catch (err) {
-  exams = await loadCatalog();
-  updateStats();
-  renderTypeFilter();
-  renderSubjectPills();
-  status.className = "msg error";
-  status.textContent = t("home.loadError", { msg: err.message });
-  render();
+function renderView() {
+  if (activeSubject) renderSubjectDetailView();
+  else renderSubjectsView();
 }
 
-[search, semester, type].forEach((c) =>
-  c.addEventListener("input", () => {
-    status.classList.remove("error");
-    render();
-  })
-);
-
-/* ---------- Admin: edit one or many documents ---------- */
+/* ---------- Admin: edit one or many documents & manage categories ---------- */
 const bulkBar = el("div", { class: "bulk-bar", hidden: "" });
 document.body.append(bulkBar);
 
@@ -321,7 +420,7 @@ function updateBulkBar() {
   bulkBar.append(
     el("span", {}, t("edit.selected", { n: selected.size })),
     el("button", { type: "button", class: "btn primary small", onclick: () => openEditor(exams.filter((e) => selected.has(e.id))) }, t("edit.bulk")),
-    el("button", { type: "button", class: "btn small", onclick: () => { selected.clear(); updateBulkBar(); render(); } }, t("edit.clear"))
+    el("button", { type: "button", class: "btn small", onclick: () => { selected.clear(); updateBulkBar(); renderView(); } }, t("edit.clear"))
   );
 }
 
@@ -395,10 +494,12 @@ function openEditor(items) {
       }
       selected.clear();
       modal.remove();
-      updateStats();
       renderTypeFilter();
-      renderSubjectPills();
-      render();
+      if (activeSubject && patch.subject_code && !exams.some((e) => e.subject_code === activeSubject)) {
+        openSubject(patch.subject_code);
+      } else {
+        renderView();
+      }
       updateBulkBar();
     } catch (err) {
       showMessage(msg, err.message);
@@ -419,8 +520,8 @@ function openCategoryManager() {
   const fKind = el(
     "select",
     {},
-    el("option", { value: "exam_type" }, t("edit.kindType")),
-    el("option", { value: "subject_code" }, t("edit.kindSubject"))
+    el("option", { value: "subject_code" }, t("edit.kindSubject")),
+    el("option", { value: "exam_type" }, t("edit.kindType"))
   );
   const fFrom = el("select", {});
   const fTo = el("input", { type: "text", list: "catTargetList", required: "" });
@@ -482,12 +583,10 @@ function openCategoryManager() {
         await updateExamMeta(x, { [key]: toVal });
         x[key] = toVal;
       }
-      if (key === "subject_code" && selectedSubject === fromVal) selectedSubject = toVal;
       modal.remove();
-      updateStats();
       renderTypeFilter();
-      renderSubjectPills();
-      render();
+      if (key === "subject_code" && activeSubject === fromVal) openSubject(toVal);
+      else renderView();
     } catch (err) {
       showMessage(msg, err.message);
       saveBtn.disabled = false;
@@ -502,25 +601,38 @@ function openCategoryManager() {
   document.body.append(modal);
 }
 
-if (isAdmin && resultsCount) {
-  resultsCount.after(
+if (isAdmin) {
+  $("adminTopActions").append(
+    el("button", { type: "button", class: "link-btn", onclick: openCategoryManager }, t("edit.manageCats"))
+  );
+  $("adminDetailActions").append(
     el(
-      "div",
-      { class: "actions" },
-      el("button", { type: "button", class: "link-btn", onclick: openCategoryManager }, t("edit.manageCats")),
-      el(
-        "button",
-        {
-          type: "button",
-          class: "link-btn",
-          onclick: () => {
-            lastFiltered.forEach((e) => selected.add(e.id));
-            updateBulkBar();
-            render();
-          },
+      "button",
+      {
+        type: "button",
+        class: "link-btn",
+        onclick: () => {
+          lastFiltered.forEach((e) => selected.add(e.id));
+          updateBulkBar();
+          renderView();
         },
-        t("edit.selectVisible")
-      )
+      },
+      t("edit.selectVisible")
     )
   );
 }
+
+/* ---------- Boot ---------- */
+activeSubject = currentSubjectFromUrl();
+try {
+  exams = await listExams();
+} catch (err) {
+  exams = await loadCatalog();
+  status.className = "msg error";
+  status.textContent = t("home.loadError", { msg: err.message });
+}
+renderTypeFilter();
+renderView();
+
+subjectSearch.addEventListener("input", renderSubjectsView);
+[search, type].forEach((c) => c.addEventListener("input", renderSubjectDetailView));

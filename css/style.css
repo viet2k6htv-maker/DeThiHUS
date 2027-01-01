@@ -1489,3 +1489,154 @@ input:focus, select:focus, textarea:focus {
   .exam-sheet { border: 0; box-shadow: none; padding: 0; margin: 0; background: #ffffff !important; color: #000000 !important; }
   .q-topic, .sheet-school, .sheet-exam-title, .q-head { color: #000000 !important; }
 }
+
+/* ---------- GiangDuongHoaHoc 2-level Archive List Layout ---------- */
+.gdh-wrap { max-width: 840px; padding-bottom: 3rem; }
+.gdh-hero { padding: 2.1rem 0 1rem; }
+.gdh-hero h1 {
+  font-family: var(--font-sans);
+  font-size: clamp(1.75rem, 3.4vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+  margin: 0 0 .35rem;
+}
+.gdh-sub { margin: 0 0 1rem; color: var(--muted); font-size: .94rem; }
+.gdh-actions, .gdh-detail-bar {
+  display: flex; align-items: center; gap: .6rem; flex-wrap: wrap;
+}
+.gdh-search { flex: 1 1 220px; max-width: 320px; }
+.gdh-search input, .gdh-detail-bar select {
+  padding: .42rem .72rem; font-size: .86rem; background: var(--surface);
+}
+.gdh-detail-bar select { width: auto; }
+.gdh-breadcrumb {
+  padding-top: 1.35rem;
+  margin-bottom: -1.1rem;
+  font-size: .86rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+.gdh-breadcrumb a { color: var(--muted); text-decoration: none; }
+.gdh-breadcrumb a:hover { color: var(--accent-text); text-decoration: underline; }
+.gdh-breadcrumb #crumbSubject { color: var(--text-strong); font-weight: 600; }
+
+.gdh-section { margin-top: 1.9rem; }
+.gdh-h2 {
+  font-family: var(--font-serif);
+  font-size: 1.42rem;
+  font-weight: 700;
+  color: var(--accent-text);
+  margin: 0;
+  padding-bottom: .42rem;
+  border-bottom: 1.5px solid var(--text-strong);
+}
+.gdh-list { display: flex; flex-direction: column; }
+.gdh-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .85rem;
+  padding: .68rem .35rem;
+  border-bottom: 1px solid var(--border);
+  text-decoration: none;
+  color: var(--text);
+  font-size: .93rem;
+  cursor: pointer;
+  transition: background-color .12s ease;
+}
+.gdh-row:hover {
+  background: var(--accent-soft);
+}
+.gdh-subj-name {
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.gdh-row:hover .gdh-subj-name {
+  color: var(--accent-text);
+}
+.gdh-subj-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-shrink: 0;
+}
+.gdh-code {
+  color: var(--subtle);
+  font-size: .84rem;
+}
+.gdh-count {
+  color: var(--accent);
+  font-weight: 600;
+  font-size: .88rem;
+  min-width: 48px;
+  text-align: right;
+}
+
+.gdh-exam-row { justify-content: flex-start; }
+.gdh-sem {
+  width: 96px;
+  flex-shrink: 0;
+  color: var(--subtle);
+  font-size: .85rem;
+}
+.gdh-exam-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.gdh-exam-type {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+.gdh-exam-title {
+  color: var(--text-strong);
+}
+.gdh-pill {
+  display: inline-block;
+  padding: .08rem .46rem;
+  border-radius: 5px;
+  font-size: .72rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.gdh-pill.ext-pdf { background: var(--pdf-bg); color: var(--pdf-text); }
+.gdh-pill.ext-docx, .gdh-pill.ext-doc { background: var(--doc-bg); color: var(--doc-text); }
+.gdh-exam-right {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+.gdh-act {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: .2rem .48rem;
+  font: inherit;
+  font-size: .78rem;
+  color: var(--muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+.gdh-act:hover {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  color: var(--text-strong);
+}
+.gdh-act.ok { color: var(--ok); }
+.gdh-act.danger { color: var(--danger); }
+.row-pending { background: var(--warn-soft); }
+
+@media (max-width: 600px) {
+  .gdh-sem { width: auto; font-size: .78rem; }
+  .gdh-exam-row { flex-wrap: wrap; gap: .35rem .6rem; }
+}
