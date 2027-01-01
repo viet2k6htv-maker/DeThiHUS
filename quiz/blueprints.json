@@ -1,0 +1,351 @@
+[
+  {
+    "id": "hoa-dai-cuong-hus",
+    "subject": "Hóa đại cương",
+    "code": "CHE1091",
+    "faculty": "Khoa Hóa học · Trường ĐHKHTN (HUS-VNU)",
+    "title": "Đề thi Học phần Hóa đại cương",
+    "duration": 90,
+    "CurrentYear": 2026,
+    "slots": [
+      {
+        "slot": "Câu 1",
+        "topic": "Cấu tạo nguyên tử & Liên kết hóa học",
+        "points": 2.5,
+        "pool": [
+          {
+            "id": "hdc-s1-1",
+            "years": [2019, 2021, 2023, 2025],
+            "pattern": "Bộ 4 số lượng tử & Cấu hình electron ion",
+            "q": "a) Viết cấu hình electron của nguyên tử $\\text{Cr}\\ (Z=24)$ và ion $\\text{Cr}^{3+}$. Xác định bộ 4 số lượng tử $(n, l, m_l, m_s)$ của electron cuối cùng điền vào nguyên tử $\\text{Cr}$ (quy ước $m_l$ từ $-l$ đến $+l$).\nb) Dựa vào thuyết VSEPR, xác định trạng thái lai hóa của nguyên tử trung tâm và dạng hình học của các phân tử/ion: $\\text{NH}_3,\\ \\text{BF}_3,\\ \\text{SO}_4^{2-}$. So sánh góc liên kết $\\widehat{\\text{HNH}}$ và $\\widehat{\\text{FBF}}$.",
+            "answer": "a) $\\text{Cr}\\ (Z=24): [\\text{Ar}]\\,3d^5 4s^1$ (bán bão hòa gấp đôi); $\\text{Cr}^{3+}: [\\text{Ar}]\\,3d^3$. Electron phân mức $3d^5$ cuối có $n=3,\\ l=2,\\ m_l=+2,\\ m_s=+\\frac{1}{2}$.\nb) $\\text{NH}_3$: lai hóa $sp^3$ (1 cặp e tự do), chóp tam giác ($\\approx 107^\\circ$); $\\text{BF}_3$: lai hóa $sp^2$, tam giác phẳng ($120^\\circ$); $\\text{SO}_4^{2-}$: lai hóa $sp^3$, tứ diện đều ($109{,}5^\\circ$). Do cặp e không liên kết đẩy mạnh nên $\\widehat{\\text{HNH}} < \\widehat{\\text{FBF}}$."
+          },
+          {
+            "id": "hdc-s1-2",
+            "years": [2020, 2022, 2024],
+            "pattern": "Giản đồ MO & Bậc liên kết phân tử hai nguyên tử",
+            "q": "a) Vẽ giản đồ năng lượng obitan phân tử (MO) cho phân tử $\\text{O}_2$ và các tiểu phân $\\text{O}_2^+,\\ \\text{O}_2^-$.\nb) Tính bậc liên kết, nhận xét từ tính (thuận từ hay nghịch từ) và sắp xếp theo chiều tăng dần độ bền liên kết của ba tiểu phân trên.",
+            "answer": "a) Cấu hình MO ngoài cùng của $\\text{O}_2$: $(\\sigma_{2s})^2(\\sigma^*_{2s})^2(\\sigma_{2p_z})^2(\\pi_{2p_x})^2(\\pi_{2p_y})^2(\\pi^*_{2p_x})^1(\\pi^*_{2p_y})^1$.\nb) Bậc liên kết: $N(\\text{O}_2^+) = \\frac{8-3}{2} = 2{,}5$; $N(\\text{O}_2) = \\frac{8-4}{2} = 2{,}0$; $N(\\text{O}_2^-) = \\frac{8-5}{2} = 1{,}5$. Cả 3 đều có electron độc thân nên đều thuận từ. Độ bền liên kết: $\\text{O}_2^- < \\text{O}_2 < \\text{O}_2^+$."
+          }
+        ]
+      },
+      {
+        "slot": "Câu 2",
+        "topic": "Nhiệt động lực học hóa học",
+        "points": 2.5,
+        "pool": [
+          {
+            "id": "hdc-s2-1",
+            "years": [2019, 2020, 2022, 2024],
+            "pattern": "Tính ΔH°, ΔS°, ΔG° và chiều tự diễn biến theo nhiệt độ",
+            "q": "Cho phản ứng nhiệt phân canxi cacbonat: $\\text{CaCO}_3(r) \\rightleftharpoons \\text{CaO}(r) + \\text{CO}_2(k)$.\nBiết ở $298\\,\\text{K}$:\n- $\\Delta H^\\circ_{f,298}\\,(\\text{kJ/mol})$: $\\text{CaCO}_3 = -1206{,}9;\\ \\text{CaO} = -635{,}1;\\ \\text{CO}_2 = -393{,}5$.\n- $S^\\circ_{298}\\,(\\text{J}\\cdot\\text{mol}^{-1}\\cdot\\text{K}^{-1})$: $\\text{CaCO}_3 = 92{,}9;\\ \\text{CaO} = 39{,}8;\\ \\text{CO}_2 = 213{,}7$.\na) Tính $\\Delta H^\\circ_{298},\\ \\Delta S^\\circ_{298},\\ \\Delta G^\\circ_{298}$ của phản ứng. Ở $25^\\circ\\text{C}$ phản ứng có tự xảy ra theo chiều thuận không?\nb) Giả thiết $\\Delta H^\\circ$ và $\\Delta S^\\circ$ ít biến đổi theo nhiệt độ, ước tính nhiệt độ tối thiểu để phản ứng tự diễn biến ở áp suất chuẩn.",
+            "answer": "a) $\\Delta H^\\circ_{298} = (-635{,}1 - 393{,}5) - (-1206{,}9) = +178{,}3\\,\\text{kJ}$.\n$\\Delta S^\\circ_{298} = (39{,}8 + 213{,}7) - 92{,}9 = +160{,}6\\,\\text{J/K}$.\n$\\Delta G^\\circ_{298} = 178{,}3 - 298 \\times 0{,}1606 = +130{,}44\\,\\text{kJ} > 0 \\Rightarrow$ không tự xảy ra ở $25^\\circ\\text{C}$.\nb) Để $\\Delta G^\\circ_T < 0 \\Rightarrow T > \\frac{\\Delta H^\\circ}{\\Delta S^\\circ} = \\frac{178300}{160{,}6} \\approx 1110\\,\\text{K}\\ (\\approx 837^\\circ\\text{C})$."
+          },
+          {
+            "id": "hdc-s2-2",
+            "years": [2021, 2023, 2025],
+            "pattern": "Hằng số cân bằng Kp, Kc và nguyên lý Le Chatelier",
+            "q": "Xét cân bằng tổng hợp amoniac: $\\text{N}_2(k) + 3\\text{H}_2(k) \\rightleftharpoons 2\\text{NH}_3(k)$ có $\\Delta H^\\circ < 0$.\nỞ $400^\\circ\\text{C}$, nạp vào bình kín dung tích không đổi hỗn hợp $\\text{N}_2$ và $\\text{H}_2$ theo tỉ lệ mol $1:3$. Khi đạt cân bằng ở áp suất chung $P = 50\\,\\text{atm}$, phần mol của $\\text{NH}_3$ trong hỗn hợp là $20\\%$.\na) Tính hằng số cân bằng $K_p$ và $K_c$ ở $400^\\circ\\text{C}$.\nb) Cân bằng chuyển dịch theo chiều nào khi: (i) tăng nhiệt độ; (ii) nén giảm thể tích bình?",
+            "answer": "a) Tại cân bằng: $x_{\\text{NH}_3} = 0{,}20 \\Rightarrow x_{\\text{N}_2} + x_{\\text{H}_2} = 0{,}80$. Do tỉ lệ đầu $1:3$ và phản ứng theo tỉ lệ $1:3$ nên tại cân bằng $x_{\\text{N}_2} = 0{,}20,\\ x_{\\text{H}_2} = 0{,}60$.\n$P_{\\text{NH}_3} = 10\\,\\text{atm};\\ P_{\\text{N}_2} = 10\\,\\text{atm};\\ P_{\\text{H}_2} = 30\\,\\text{atm}$.\n$K_p = \\frac{10^2}{10 \\times 30^3} = 3{,}70 \\times 10^{-4}\\,\\text{atm}^{-2}$.\n$K_c = K_p (RT)^{-\\Delta n} = 3{,}70\\times 10^{-4} \\times (0{,}082 \\times 673)^2 \\approx 1{,}13$.\nb) (i) Tăng $T$: dịch chuyển theo chiều nghịch (thu nhiệt); (ii) Giảm $V$ (tăng $P$): dịch chuyển theo chiều thuận (giảm số mol khí)."
+          }
+        ]
+      },
+      {
+        "slot": "Câu 3",
+        "topic": "Dung dịch điện ly, pH & Tích số tan",
+        "points": 2.5,
+        "pool": [
+          {
+            "id": "hdc-s3-1",
+            "years": [2019, 2021, 2023, 2024],
+            "pattern": "Tính pH dung dịch đệm & Chuẩn độ axit yếu",
+            "q": "Trộn $100\\,\\text{mL}$ dung dịch $\\text{CH}_3\\text{COOH}\\ 0{,}20\\,\\text{M}$ ($K_a = 1{,}8 \\times 10^{-5}$) với $100\\,\\text{mL}$ dung dịch $\\text{CH}_3\\text{COONa}\\ 0{,}20\\,\\text{M}$ thu được $200\\,\\text{mL}$ dung dịch $X$.\na) Tính $\\text{pH}$ của dung dịch $X$.\nb) Tính $\\text{pH}$ của dung dịch sau khi thêm $2{,}0\\,\\text{mL}$ dung dịch $\\text{HCl}\\ 1{,}0\\,\\text{M}$ vào $200\\,\\text{mL}$ dung dịch $X$ và nhận xét vai trò của hệ đệm.",
+            "answer": "a) Sau khi trộn: $C_a = 0{,}10\\,\\text{M},\\ C_b = 0{,}10\\,\\text{M}$.\n$\\text{pH} \\approx \\text{p}K_a + \\log\\frac{C_b}{C_a} = 4{,}74 + \\log(1) = 4{,}74$.\nb) $n_{\\text{HCl}} = 0{,}002\\,\\text{mol}$; $n_{\\text{CH}_3\\text{COOH}} = 0{,}020 + 0{,}002 = 0{,}022\\,\\text{mol}$; $n_{\\text{CH}_3\\text{COO}^-} = 0{,}020 - 0{,}002 = 0{,}018\\,\\text{mol}$.\n$\\text{pH} = 4{,}74 + \\log\\frac{0{,}018}{0{,}022} \\approx 4{,}65$. Độ giảm pH rất nhỏ ($0{,}09$ đơn vị), minh họa khả năng giữ ổn định pH của dung dịch đệm."
+          },
+          {
+            "id": "hdc-s3-2",
+            "years": [2020, 2022, 2025],
+            "pattern": "Điều kiện kết tủa phân đoạn & Tích số tan Ks",
+            "q": "Dung dịch $A$ chứa $\\text{Cl}^-\\ 0{,}010\\,\\text{M}$ và $\\text{CrO}_4^{2-}\\ 0{,}010\\,\\text{M}$. Nhỏ từ từ dung dịch $\\text{AgNO}_3$ vào dung dịch $A$ (coi thể tích thay đổi không đáng kể). Biết $K_s(\\text{AgCl}) = 1{,}8 \\times 10^{-10}$ và $K_s(\\text{Ag}_2\\text{CrO}_4) = 1{,}1 \\times 10^{-12}$.\na) Kết tủa nào xuất hiện trước? Giải thích bằng tính toán.\nb) Khi kết tủa thứ hai bắt đầu xuất hiện thì nồng độ ion thứ nhất còn lại trong dung dịch là bao nhiêu? Hai ion có tách hoàn toàn được không?",
+            "answer": "a) Để kết tủa $\\text{AgCl}$: $[\\text{Ag}^+]_1 = \\frac{1{,}8\\times 10^{-10}}{0{,}010} = 1{,}8\\times 10^{-8}\\,\\text{M}$.\nĐể kết tủa $\\text{Ag}_2\\text{CrO}_4$: $[\\text{Ag}^+]_2 = \\sqrt{\\frac{1{,}1\\times 10^{-12}}{0{,}010}} = 1{,}05\\times 10^{-5}\\,\\text{M}$.\nVì $[\\text{Ag}^+]_1 < [\\text{Ag}^+]_2$ nên $\\text{AgCl}$ kết tủa trắng trước.\nb) Khi $\\text{Ag}_2\\text{CrO}_4$ bắt đầu kết tủa ($[\\text{Ag}^+] = 1{,}05\\times 10^{-5}\\,\\text{M}$): $[\\text{Cl}^-] = \\frac{1{,}8\\times 10^{-10}}{1{,}05\\times 10^{-5}} = 1{,}71\\times 10^{-5}\\,\\text{M} < 10^{-4}\\,\\text{M}$ (còn $\\approx 0{,}17\\%$), nên $\\text{Cl}^-$ đã kết tủa hoàn toàn (phương pháp Mohr)."
+          }
+        ]
+      },
+      {
+        "slot": "Câu 4",
+        "topic": "Động học & Điện hóa học",
+        "points": 2.5,
+        "pool": [
+          {
+            "id": "hdc-s4-1",
+            "years": [2020, 2022, 2023, 2024],
+            "pattern": "Pin Galvani, phương trình Nernst & Hằng số cân bằng oxy hóa - khử",
+            "q": "Thiết lập một pin Galvani ở $25^\\circ\\text{C}$ gồm điện cực $\\text{Zn}$ nhúng trong dung dịch $\\text{ZnSO}_4\\ 0{,}010\\,\\text{M}$ và điện cực $\\text{Cu}$ nhúng trong dung dịch $\\text{CuSO}_4\\ 0{,}10\\,\\text{M}$. Biết $E^\\circ_{\\text{Zn}^{2+}/\\text{Zn}} = -0{,}76\\,\\text{V}$ và $E^\\circ_{\\text{Cu}^{2+}/\\text{Cu}} = +0{,}34\\,\\text{V}$.\na) Viết sơ đồ pin, các bán phản ứng tại anot, catot và phản ứng tổng cộng khi pin hoạt động.\nb) Tính sức điện động $E$ của pin ở điều kiện đã cho và tính hằng số cân bằng $K$ của phản ứng ở $25^\\circ\\text{C}$.",
+            "answer": "a) Sơ đồ pin: $(-)\\ \\text{Zn}(r)\\mid \\text{Zn}^{2+}(0{,}010\\,\\text{M}) \\parallel \\text{Cu}^{2+}(0{,}10\\,\\text{M})\\mid \\text{Cu}(r)\\ (+)$.\nAnot $(-)$: $\\text{Zn} \\to \\text{Zn}^{2+} + 2e$; Catot $(+)$: $\\text{Cu}^{2+} + 2e \\to \\text{Cu}$.\nPhản ứng: $\\text{Zn} + \\text{Cu}^{2+} \\rightleftharpoons \\text{Zn}^{2+} + \\text{Cu}$.\nb) $E^\\circ = 0{,}34 - (-0{,}76) = 1{,}10\\,\\text{V}$.\n$E = 1{,}10 - \\frac{0{,}0592}{2}\\log\\frac{0{,}010}{0{,}10} = 1{,}10 + 0{,}0296 = 1{,}13\\,\\text{V}$.\n$\\log K = \\frac{2 \\times 1{,}10}{0{,}0592} = 37{,}16 \\Rightarrow K \\approx 1{,}45 \\times 10^{37}$."
+          },
+          {
+            "id": "hdc-s4-2",
+            "years": [2019, 2021, 2025],
+            "pattern": "Động học phản ứng bậc 1 & Phương trình Arrhenius",
+            "q": "Sự phân hủy $\\text{N}_2\\text{O}_5$ trong dung môi $\\text{CCl}_4$ là phản ứng bậc nhất. Ở $45^\\circ\\text{C}$, hằng số tốc độ $k_1 = 6{,}2 \\times 10^{-4}\\,\\text{s}^{-1}$; ở $55^\\circ\\text{C}$, hằng số tốc độ $k_2 = 2{,}1 \\times 10^{-3}\\,\\text{s}^{-1}$.\na) Tính thời gian bán hủy $t_{1/2}$ ở $45^\\circ\\text{C}$ và thời gian để $80\\%$ lượng $\\text{N}_2\\text{O}_5$ bị phân hủy ở nhiệt độ này.\nb) Tính năng lượng hoạt hóa $E_a$ của phản ứng.",
+            "answer": "a) Ở $45^\\circ\\text{C}$: $t_{1/2} = \\frac{\\ln 2}{k_1} = \\frac{0{,}693}{6{,}2\\times 10^{-4}} \\approx 1118\\,\\text{s}\\ (18{,}6\\,\\text{phút})$.\nPhân hủy $80\\%$ (còn $20\\%$): $t = \\frac{1}{k_1}\\ln\\frac{1}{0{,}20} = \\frac{1{,}609}{6{,}2\\times 10^{-4}} \\approx 2596\\,\\text{s}$.\nb) $\\ln\\frac{k_2}{k_1} = \\frac{E_a}{R}\\left(\\frac{1}{T_1} - \\frac{1}{T_2}\\right)$ với $T_1 = 318\\,\\text{K},\\ T_2 = 328\\,\\text{K}$.\n$E_a = \\frac{8{,}314 \\times \\ln(2{,}1\\times 10^{-3} / 6{,}2\\times 10^{-4})}{\\frac{1}{318}-\\frac{1}{328}} \\approx 105{,}8\\,\\text{kJ/mol}$."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "giai-tich-2-hus",
+    "subject": "Giải tích 2",
+    "code": "MAT1092",
+    "faculty": "Trường ĐHKHTN (HUS-VNU)",
+    "title": "Đề thi Kết thúc học phần Giải tích 2",
+    "duration": 120,
+    "CurrentYear": 2026,
+    "slots": [
+      {
+        "slot": "Câu 1",
+        "topic": "Vi phân hàm nhiều biến & Cực trị",
+        "points": 2.5,
+        "pool": [
+          {
+            "id": "gt2-s1-1",
+            "years": [2020, 2022, 2024],
+            "pattern": "Tính liên tục, đạo hàm riêng và khả vi tại (0,0)",
+            "q": "Cho hàm số hai biến:\n$$f(x,y) = \\begin{cases} \\dfrac{x^2 y}{x^2 + y^2} & \\text{khi } (x,y) \\neq (0,0), \\\\ 0 & \\text{khi } (x,y) = (0,0). \\end{cases}$$\na) Xét tính liên tục của hàm số $f(x,y)$ tại điểm $(0,0)$.\nb) Tính các đạo hàm riêng $f'_x(0,0),\\ f'_y(0,0)$ và xét tính khả vi của $f$ tại $(0,0)$.",
+            "answer": "a) Ta có $|f(x,y) - 0| = \\frac{x^2 |y|}{x^2+y^2} \\le |y| \\to 0$ khi $(x,y)\\to (0,0)$, nên $f$ liên tục tại $(0,0)$.\nb) $f'_x(0,0) = \\lim_{h\\to 0}\\frac{f(h,0)-0}{h} = 0$; $f'_y(0,0) = \\lim_{k\\to 0}\\frac{f(0,k)-0}{k} = 0$.\nXét $\\frac{f(h,k) - 0 - 0\\cdot h - 0\\cdot k}{\\sqrt{h^2+k^2}} = \\frac{h^2 k}{(h^2+k^2)^{3/2}}$. Chọn $k=h>0$, tỉ số bằng $\\frac{1}{2\\sqrt{2}} \\neq 0$, nên $f$ không khả vi tại $(0,0)$."
+          },
+          {
+            "id": "gt2-s1-2",
+            "years": [2021, 2023, 2025],
+            "pattern": "Cực trị tự do và GTLN-GTNN trên miền đóng bị chặn",
+            "q": "Cho hàm số $z = f(x,y) = x^3 + y^3 - 3xy$.\na) Tìm tất cả các điểm cực trị địa phương của hàm số trên $\\mathbb{R}^2$.\nb) Tìm giá trị lớn nhất và giá trị nhỏ nhất của $g(x,y) = x^2 + y^2 - xy$ trên miền tam giác đóng $D = \\{(x,y): x \\ge 0,\\ y \\ge 0,\\ x+y \\le 2\\}$.",
+            "answer": "a) Hệ $f'_x = 3x^2 - 3y = 0,\\ f'_y = 3y^2 - 3x = 0 \\Rightarrow (0,0)$ và $(1,1)$.\n$A = 6x,\\ B = -3,\\ C = 6y$. Tại $(0,0): AC - B^2 = -9 < 0$ (không đạt cực trị). Tại $(1,1): AC - B^2 = 27 > 0,\\ A = 6 > 0 \\Rightarrow$ đạt cực tiểu với $f_{\\min} = -1$.\nb) Điểm dừng trong $D$: $g'_x = 2x-y=0,\\ g'_y = 2y-x=0 \\Rightarrow (0,0)$ thuộc biên. Khảo sát 3 cạnh biên thu được $\\min_D g = 0$ tại $(0,0)$ và $\\max_D g = 4$ tại $(2,0)$ và $(0,2)$."
+          }
+        ]
+      },
+      {
+        "slot": "Câu 2",
+        "topic": "Tích phân bội (Tích phân kép & bội ba)",
+        "points": 2.5,
+        "pool": [
+          {
+            "id": "gt2-s2-1",
+            "years": [2019, 2021, 2023, 2024],
+            "pattern": "Đổi biến tọa độ cực trong tích phân kép",
+            "q": "Tính tích phân kép:\n$$I = \\iint_D \\sqrt{x^2 + y^2}\\,dx\\,dy$$\ntrong đó miền $D = \\{(x,y) \\in \\mathbb{R}^2 : x^2 + y^2 \\le 2x,\\ y \\ge 0\\}$.",
+            "answer": "Đổi sang tọa độ cực $x = r\\cos\\varphi,\\ y = r\\sin\\varphi$ ($J = r$). Miền $D$: $0 \\le \\varphi \\le \\frac{\\pi}{2}$, $0 \\le r \\le 2\\cos\\varphi$.\n$$I = \\int_0^{\\pi/2} d\\varphi \\int_0^{2\\cos\\varphi} r \\cdot r\\,dr = \\int_0^{\\pi/2} \\frac{8}{3}\\cos^3\\varphi\\,d\\varphi = \\frac{8}{3}\\left[\\sin\\varphi - \\frac{\\sin^3\\varphi}{3}\\right]_0^{\\pi/2} = \\frac{16}{9}.$$"
+          },
+          {
+            "id": "gt2-s2-2",
+            "years": [2020, 2022, 2025],
+            "pattern": "Đổi thứ tự lấy tích phân & Tích phân bội ba tọa độ trụ",
+            "q": "a) Đổi thứ tự lấy tích phân và tính: $J = \\int_0^1 dy \\int_y^1 e^{x^2}\\,dx$.\nb) Tính thể tích vật thể $V$ giới hạn bởi mặt paraboloid $z = x^2 + y^2$ và mặt phẳng $z = 4$.",
+            "answer": "a) Miền $0 \\le y \\le x \\le 1 \\Rightarrow J = \\int_0^1 dx \\int_0^x e^{x^2}\\,dy = \\int_0^1 x e^{x^2}\\,dx = \\frac{1}{2}(e - 1)$.\nb) Tọa độ trụ: $V = \\int_0^{2\\pi} d\\varphi \\int_0^2 r\\,dr \\int_{r^2}^4 dz = 2\\pi \\int_0^2 r(4 - r^2)\\,dr = 2\\pi \\left[2r^2 - \\frac{r^4}{4}\\right]_0^2 = 8\\pi$."
+          }
+        ]
+      },
+      {
+        "slot": "Câu 3",
+        "topic": "Tích phân đường & Tích phân mặt",
+        "points": 2.5,
+        "pool": [
+          {
+            "id": "gt2-s3-1",
+            "years": [2020, 2021, 2023, 2024],
+            "pattern": "Công thức Green cho tích phân đường loại 2",
+            "q": "Tính tích phân đường:\n$$K = \\oint_C (x^2 y + 2x)\\,dx + \\left(\\frac{1}{3}x^3 + 3x - y^2\\right)dy$$\ntrong đó $C$ là đường tròn $x^2 + y^2 = 4$ định hướng ngược chiều kim đồng hồ.",
+            "answer": "Đặt $P = x^2y + 2x,\\ Q = \\frac{1}{3}x^3 + 3x - y^2$. Ta có $\\frac{\\partial Q}{\\partial x} - \\frac{\\partial P}{\\partial y} = (x^2 + 3) - x^2 = 3$.\nÁp dụng công thức Green trên hình tròn $D: x^2+y^2 \\le 4$ (diện tích $S_D = 4\\pi$):\n$$K = \\iint_D 3\\,dx\\,dy = 3 \\times 4\\pi = 12\\pi.$$"
+          },
+          {
+            "id": "gt2-s3-2",
+            "years": [2019, 2022, 2025],
+            "pattern": "Công thức Gauss - Ostrogradsky cho tích phân mặt loại 2",
+            "q": "Tính thông lượng tích phân mặt loại hai:\n$$\\Phi = \\iint_S x^3\\,dy\\,dz + y^3\\,dz\\,dx + z^3\\,dx\\,dy$$\nvới $S$ là mặt cầu $x^2 + y^2 + z^2 = R^2$ hướng pháp tuyến ra phía ngoài.",
+            "answer": "Áp dụng công thức Ostrogradsky trên hình cầu $V: x^2+y^2+z^2 \\le R^2$:\n$$\\Phi = \\iiint_V 3(x^2 + y^2 + z^2)\\,dx\\,dy\\,dz = 3 \\int_0^{2\\pi} d\\varphi \\int_0^\\pi \\sin\\theta\\,d\\theta \\int_0^R \\rho^4\\,d\\rho = 3 \\cdot 4\\pi \\cdot \\frac{R^5}{5} = \\frac{12\\pi R^5}{5}.$$"
+          }
+        ]
+      },
+      {
+        "slot": "Câu 4",
+        "topic": "Chuỗi hàm / Phương trình vi phân",
+        "points": 2.5,
+        "pool": [
+          {
+            "id": "gt2-s4-1",
+            "years": [2020, 2022, 2024],
+            "pattern": "Phương trình vi phân tuyến tính cấp 1 & cấp 2 hệ số hằng",
+            "q": "a) Giải bài toán Cauchy: $y' + \\dfrac{2}{x}y = x^2$ với điều kiện $y(1) = 1\\ (x > 0)$.\nb) Tìm nghiệm tổng quát của phương trình vi phân: $y'' - 3y' + 2y = 2x + 1$.",
+            "answer": "a) Nhân hai vế với $x^2$: $(x^2 y)' = x^4 \\Rightarrow x^2 y = \\frac{x^5}{5} + C$. Thay $y(1)=1 \\Rightarrow C = \\frac{4}{5} \\Rightarrow y = \\frac{x^3}{5} + \\frac{4}{5x^2}$.\nb) Phương trình đặc trưng $\\lambda^2 - 3\\lambda + 2 = 0 \\Rightarrow \\lambda_1=1,\\ \\lambda_2=2$. Nghiệm riêng dạng $y^* = ax + b$: thay vào được $2ax + (2b - 3a) = 2x + 1 \\Rightarrow a=1,\\ b=2$. Nghiệm tổng quát: $y = C_1 e^x + C_2 e^{2x} + x + 2$."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "huu-co-hus",
+    "subject": "Hữu cơ 1 + 2",
+    "code": "CHE2030",
+    "faculty": "Khoa Hóa học · Trường ĐHKHTN (HUS-VNU)",
+    "title": "Đề thi Học phần Hóa học Hữu cơ",
+    "duration": 90,
+    "CurrentYear": 2026,
+    "slots": [
+      {
+        "slot": "Câu 1",
+        "topic": "Hóa lập thể & Hiệu ứng điện tử (Axit - Bazơ)",
+        "points": 2.5,
+        "pool": [
+          {
+            "id": "hc-s1-1",
+            "years": [2021, 2022, 2024],
+            "pattern": "Cấu hình tuyệt đối R/S và so sánh lực axit - bazơ",
+            "q": "a) Biểu diễn công thức chiếu Fischer và xác định cấu hình tuyệt đối $(R/S)$ cho các tâm bất đối của $(2R,3S)$-2,3-đibrombutan. Phân tử này có tính quang hoạt không? Vì sao?\nb) Sắp xếp theo chiều tăng dần tính axit và giải thích: phenol, $p$-nitrophenol, $p$-cresol, etanol.",
+            "answer": "a) $(2R,3S)$-2,3-đibrombutan có mặt phẳng đối xứng nội phân tử (dạng *meso*) nên không có tính quang hoạt.\nb) Lực axit tăng dần: etanol $<$ $p$-cresol ($+I,+H$ của $\\text{-CH}_3$ làm giảm tính axit) $<$ phenol $<$ $p$-nitrophenol ($-I,-C$ mạnh của $\\text{-NO}_2$ làm bền hóa anion phenolan)."
+          }
+        ]
+      },
+      {
+        "slot": "Câu 2",
+        "topic": "Cơ chế phản ứng hữu cơ",
+        "points": 2.5,
+        "pool": [
+          {
+            "id": "hc-s2-1",
+            "years": [2020, 2022, 2023, 2025],
+            "pattern": "Cạnh tranh SN1 / SN2 / E1 / E2 và Cộng hợp cacbonyl",
+            "q": "Trình bày cơ chế chi tiết và xác định sản phẩm chính cho các phản ứng sau:\na) $(S)$-2-brombutan tác dụng với $\\text{CH}_3\\text{ONa}$ trong dung môi $\\text{DMSO}$ khan ở nhiệt độ phòng.\nb) 2-brom-2-metylpropan đun nóng với $\\text{C}_2\\text{H}_5\\text{ONa} / \\text{C}_2\\text{H}_5\\text{OH}$ đặc.",
+            "answer": "a) Tác nhân nucleophin/bazơ mạnh trên dẫn xuất bậc 2, nhưng trong dung môi phân cực phi protic $\\text{DMSO}$ ưu tiên thế $S_N2$ kèm quay cấu hình Walden tạo $(R)$-2-metoxybutan (có cạnh tranh một phần tách $E2$ tạo *trans*-but-2-en).\nb) Dẫn xuất bậc 3 + bazơ mạnh đun nóng xảy ra tách lưỡng phân tử $E2$, tạo 2-metylprop-1-en là sản phẩm duy nhất."
+          }
+        ]
+      },
+      {
+        "slot": "Câu 3",
+        "topic": "Tổng hợp hữu cơ & Chuỗi chuyển hóa",
+        "points": 2.5,
+        "pool": [
+          {
+            "id": "hc-s3-1",
+            "years": [2021, 2023, 2024],
+            "pattern": "Tổng hợp đi từ benzen / hợp chất cacbonyl (Aldol, Grignard)",
+            "q": "Từ benzen, toluen, các hợp chất vô cơ và ancol không quá 3 nguyên tử cacbon, hãy viết sơ đồ điều chế:\na) Axit $m$-brombenzoic.\nb) 1-phenylbutan-1-ol (sử dụng tác nhân cơ magie Grignard).",
+            "answer": "a) Toluen $\\xrightarrow{\\text{KMnO}_4,\\,t^\\circ,\\text{ rồi }\\text{H}_3\\text{O}^+}$ $\\text{C}_6\\text{H}_5\\text{COOH}$ $\\xrightarrow{\\text{Br}_2 / \\text{FeBr}_3}$ axit $m$-brombenzoic (nhóm $\\text{-COOH}$ định hướng *meta*).\nb) Benzen $\\xrightarrow{\\text{Br}_2/\\text{FeBr}_3}$ $\\text{C}_6\\text{H}_5\\text{Br}$ $\\xrightarrow{\\text{Mg}/\\text{ete khan}}$ $\\text{C}_6\\text{H}_5\\text{MgBr}$. Propan-1-ol $\\xrightarrow{\\text{PCC}}$ $\\text{CH}_3\\text{CH}_2\\text{CH}_2\\text{CHO}$. Cho $\\text{C}_6\\text{H}_5\\text{MgBr}$ cộng với butanal (propanal cho 1-phenylpropan-1-ol; dùng $\\text{C}_6\\text{H}_5\\text{CHO} + \\text{CH}_3\\text{CH}_2\\text{CH}_2\\text{MgBr}$ rồi thủy phân $\\text{H}_3\\text{O}^+$ thu được đúng 1-phenylbutan-1-ol!)."
+          }
+        ]
+      },
+      {
+        "slot": "Câu 4",
+        "topic": "Xác định cấu trúc hợp chất hữu cơ",
+        "points": 2.5,
+        "pool": [
+          {
+            "id": "hc-s4-1",
+            "years": [2020, 2022, 2023],
+            "pattern": "Biện luận cấu trúc kết hợp phản ứng hóa học & phổ IR/NMR",
+            "q": "Hợp chất hữu cơ $A$ ($\\text{C}_9\\text{H}_{10}\\text{O}$) không làm mất màu nước brom, tạo kết tủa vàng với $\\text{I}_2 / \\text{NaOH}$ (phản ứng iodoform), nhưng không phản ứng với thuốc thử Tollens. Phổ IR của $A$ có dải hấp thụ mạnh ở $1685\\,\\text{cm}^{-1}$. Oxi hóa mạnh $A$ bằng dung dịch $\\text{KMnO}_4$ nóng, sau đó axit hóa chỉ thu được một axit đicacboxylic thơm $B$ mà khi nitơ hóa chỉ cho 1 dẫn xuất mononitro duy nhất.\nXác định công thức cấu tạo của $A, B$ và viết các phương trình phản ứng.",
+            "answer": "Độ bất bão hòa $\\Delta = 5$ (vòng benzen $+ 1\\pi$). Phản ứng iodoform dương tính + không tráng bạc + IR $1685\\,\\text{cm}^{-1} \\Rightarrow$ nhóm metyl xeton gắn vòng thơm ($\\text{-COCH}_3$). Oxi hóa cho axit đicacboxylic thơm $B$ chỉ có 1 sản phẩm mononitro $\\Rightarrow B$ đối xứng cao là axit terephtalic ($p\\text{-HOOC-C}_6\\text{H}_4\\text{-COOH}$). Vậy $A$ là $p$-metylaxetophenon ($p\\text{-CH}_3\\text{-C}_6\\text{H}_4\\text{-COCH}_3$)."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "phan-tich-cong-cu-hus",
+    "subject": "Các PP phân tích CT & ĐL",
+    "code": "CHE3012",
+    "faculty": "Khoa Hóa học · Trường ĐHKHTN (HUS-VNU)",
+    "title": "Đề thi Các phương pháp phân tích cấu trúc & định lượng",
+    "duration": 90,
+    "CurrentYear": 2026,
+    "slots": [
+      {
+        "slot": "Câu 1",
+        "topic": "Quang phổ hấp thụ phân tử UV-Vis",
+        "points": 3.5,
+        "pool": [
+          {
+            "id": "pt-s1-1",
+            "years": [2021, 2023, 2024],
+            "pattern": "Định luật Lambert-Beer & Phương pháp thêm chuẩn",
+            "q": "Để xác định hàm lượng $\\text{Fe}^{2+}$ trong mẫu nước ngầm bằng thuốc thử 1,10-phenantrolin ở $\\lambda = 510\\,\\text{nm}$ (cuvet dày $b = 1{,}00\\,\\text{cm}$):\n- Lấy $10{,}00\\,\\text{mL}$ mẫu nước, thêm thuốc thử và định mức thành $50{,}0\\,\\text{mL}$, đo được độ hấp thụ quang $A_1 = 0{,}360$.\n- Lấy $10{,}00\\,\\text{mL}$ mẫu nước khác, thêm $5{,}00\\,\\text{mL}$ dung dịch chuẩn $\\text{Fe}^{2+}\\ 20{,}0\\,\\text{mg/L}$, thêm thuốc thử và định mức thành $50{,}0\\,\\text{mL}$, đo được $A_2 = 0{,}580$.\na) Nêu điều kiện áp dụng định luật Lambert-Beer.\nb) Tính nồng độ $\\text{Fe}^{2+}$ ($\\text{mg/L}$) trong mẫu nước ban đầu.",
+            "answer": "a) Ánh sáng đơn sắc, dung dịch loãng ($C \\le 10^{-2}\\,\\text{M}$), không xảy ra cân bằng phụ (trùng hợp, phân ly, tạo phức phụ) làm thay đổi hệ số $\\varepsilon$.\nb) Theo phương pháp thêm chuẩn (cùng định mức $50\\,\\text{mL}$): $\\frac{A_1}{A_2} = \\frac{C_x V_x}{C_x V_x + C_c V_c} \\Rightarrow \\frac{0{,}360}{0{,}580} = \\frac{10 C_x}{10 C_x + 5 \\times 20{,}0} \\Rightarrow C_x = 16{,}36\\,\\text{mg/L}$."
+          }
+        ]
+      },
+      {
+        "slot": "Câu 2",
+        "topic": "Quang phổ nguyên tử AAS-AES & Sắc ký HPLC",
+        "points": 3.5,
+        "pool": [
+          {
+            "id": "pt-s2-1",
+            "years": [2020, 2022, 2024],
+            "pattern": "So sánh RP-HPLC / NP-HPLC và tính hệ số dung lượng k', độ phân giải Rs",
+            "q": "Trong phép tách hai chất $X$ và $Y$ trên cột sắc ký lỏng hiệu năng cao pha đảo (RP-HPLC, pha tĩnh $\\text{C}_{18}$) dài $25\\,\\text{cm}$, thời gian chết $t_M = 1{,}40\\,\\text{phút}$; thời gian lưu và bề rộng đáy pic lần lượt là $t_{R(X)} = 5{,}60\\,\\text{phút}\\ (w_X = 0{,}40\\,\\text{phút})$ và $t_{R(Y)} = 6{,}44\\,\\text{phút}\\ (w_Y = 0{,}44\\,\\text{phút})$.\na) Chất nào phân cực hơn giữa $X$ và $Y$? Giải thích.\nb) Tính hệ số dung lượng $k'_X,\\ k'_Y$ và độ phân giải $R_s$ của hai pic. Hai pic đã tách hoàn toàn (đường nền) chưa?",
+            "answer": "a) Trên cột pha đảo $\\text{C}_{18}$ (pha tĩnh không phân cực, pha động phân cực), chất phân cực hơn ít bị lưu giữ hơn và rửa giải ra trước $\\Rightarrow X$ phân cực hơn $Y$.\nb) $k'_X = \\frac{5{,}60 - 1{,}40}{1{,}40} = 3{,}00$; $k'_Y = \\frac{6{,}44 - 1{,}40}{1{,}40} = 3{,}60$.\n$R_s = \\frac{2(t_{R(Y)} - t_{R(X)})}{w_X + w_Y} = \\frac{2(6{,}44 - 5{,}60)}{0{,}40 + 0{,}44} = \\frac{1{,}68}{0{,}84} = 2{,}00 > 1{,}5 \\Rightarrow$ hai pic đã tách hoàn toàn đến đường nền."
+          }
+        ]
+      },
+      {
+        "slot": "Câu 3",
+        "topic": "Phương pháp Phân tích Điện hóa",
+        "points": 3.0,
+        "pool": [
+          {
+            "id": "pt-s3-1",
+            "years": [2021, 2022, 2025],
+            "pattern": "Chuẩn độ đo thế & Điện cực chọn lọc ion (ISE)",
+            "q": "Trình bày nguyên tắc của phương pháp chuẩn độ đo thế và nêu cách xác định điểm tương đương thông qua đồ thị đường cong chuẩn độ $E - V$, đường đạo hàm bậc nhất $\\Delta E / \\Delta V$ và đạo hàm bậc hai $\\Delta^2 E / \\Delta V^2$.",
+            "answer": "Đo sức điện động $E$ của mạch gồm điện cực chỉ thị và điện cực so sánh (Ag/AgCl hoặc Calomen) theo thể tích thuốc thử $V$. Điểm tương đương ứng với điểm uốn của đường $E - V$, cực đại của đường $\\Delta E / \\Delta V - \\bar{V}$, và giao điểm cắt trục hoành ($\\Delta^2 E / \\Delta V^2 = 0$) của đường đạo hàm bậc hai."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lich-su-dang-hus",
+    "subject": "Lịch sử Đảng",
+    "code": "HIS1001",
+    "faculty": "Đại học Quốc gia Hà Nội (VNU)",
+    "title": "Đề thi Kết thúc học phần Lịch sử Đảng Cộng sản Việt Nam",
+    "duration": 90,
+    "CurrentYear": 2026,
+    "slots": [
+      {
+        "slot": "Câu 1",
+        "topic": "Giai đoạn 1930–1945 hoặc Kháng chiến 1945–1975",
+        "points": 5.0,
+        "pool": [
+          {
+            "id": "lsd-s1-1",
+            "years": [2020, 2022, 2024],
+            "pattern": "Cương lĩnh chính trị đầu tiên (2/1930) & Chuyển hướng chỉ đạo chiến lược (1939–1945)",
+            "q": "Phân tích nội dung cơ bản của Cương lĩnh chính trị đầu tiên của Đảng Cộng sản Việt Nam (tháng 2/1930). Làm rõ tính đúng đắn, sáng tạo của Cương lĩnh trong việc giải quyết mối quan hệ giữa vấn đề dân tộc và vấn đề giai cấp.",
+            "answer": "1. Hoàn cảnh Hội nghị hợp nhất (2/1930) và hai văn kiện Chánh cương vắn tắt, Sách lược vắn tắt do Nguyễn Ái Quốc soạn thảo.\n2. Nội dung cốt lõi: Phương hướng chiến lược (tư sản dân quyền CM và thổ địa CM để đi tới xã hội cộng sản); Nhiệm vụ (đặt chống đế quốc giành độc lập dân tộc lên hàng đầu); Lực lượng (đại đoàn kết toàn dân, nòng cốt công - nông); Lãnh đạo (ĐCSVN); Quan hệ quốc tế.\n3. Sáng tạo: Đặt giải phóng dân tộc lên trước hết, phù hợp thực tiễn thuộc địa nửa phong kiến Việt Nam."
+          },
+          {
+            "id": "lsd-s1-2",
+            "years": [2021, 2023, 2025],
+            "pattern": "Chỉ thị Kháng chiến kiến quốc (25/11/1945) & Đường lối Toàn quốc kháng chiến",
+            "q": "Phân tích hoàn cảnh lịch sử Việt Nam sau Cách mạng Tháng Tám năm 1945 (\"tình thế ngàn cân treo sợi tóc\") và nội dung, ý nghĩa của Chỉ thị \"Kháng chiến kiến quốc\" (25/11/1945) của Ban Chấp hành Trung ương Đảng.",
+            "answer": "1. Hoàn cảnh: Thuận lợi cơ bản (nhân dân làm chủ, chính quyền mới) và khó khăn chồng chất (giặc đói, giặc dốt, ngân khố trống rỗng, thù trong giặc ngoài từ Bắc chí Nam).\n2. Nội dung Chỉ thị 25/11/1945: Tính chất CM vẫn là dân tộc giải phóng; Khẩu hiệu \"Dân tộc trên hết, Tổ quốc trên hết\"; Kẻ thù chính là thực dân Pháp xâm lược; 4 nhiệm vụ cấp bách (củng cố chính quyền, chống thực dân Pháp, bài trừ nội phản, cải thiện đời sống nhân dân).\n3. Ý nghĩa: Kịp thời định hướng giữ vững chính quyền cách mạng và chuẩn bị thực lực cho kháng chiến lâu dài."
+          }
+        ]
+      },
+      {
+        "slot": "Câu 2",
+        "topic": "Thời kỳ Đổi mới (1986–nay) & Liên hệ thực tiễn",
+        "points": 5.0,
+        "pool": [
+          {
+            "id": "lsd-s2-1",
+            "years": [2020, 2022, 2023, 2024],
+            "pattern": "Đường lối Đổi mới Đại hội VI (12/1986) & CNH-HĐH gắn với kinh tế tri thức",
+            "q": "Phân tích bối cảnh lịch sử, nội dung cơ bản và ý nghĩa lịch sử của đường lối đổi mới toàn diện được đề ra tại Đại hội đại biểu toàn quốc lần thứ VI của Đảng (12/1986). Liên hệ trách nhiệm của sinh viên khoa học tự nhiên trong bối cảnh chuyển đổi số và phát triển khoa học - công nghệ hiện nay.",
+            "answer": "1. Bối cảnh trước 1986: Khủng hoảng kinh tế - xã hội trầm trọng do cơ chế tập trung quan liêu bao cấp kéo dài; xu thế cải cách trên thế giới.\n2. Nội dung Đại hội VI: Nhìn thẳng vào sự thật (4 bài học lớn); Đổi mới tư duy kinh tế (xóa bỏ bao cấp, phát triển kinh tế nhiều thành phần vận hành theo cơ chế thị trường có sự quản lý của Nhà nước, 3 chương trình kinh tế lớn: lương thực-thực phẩm, hàng tiêu dùng, hàng xuất khẩu).\n3. Ý nghĩa mở ra thời kỳ đổi mới & Liên hệ sinh viên ĐHKHTN: Làm chủ nghiên cứu cơ bản, công nghệ lõi, đổi mới sáng tạo và đạo đức khoa học."
+          }
+        ]
+      }
+    ]
+  }
+]

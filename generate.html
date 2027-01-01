@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="title.generate">Tạo đề thi & Dự đoán — Thư viện Đề thi</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+</head>
+<body>
+  <header class="site-header no-print">
+    <div class="wrap bar">
+      <a href="index.html" class="brand" data-i18n="brand">Thư viện Đề thi</a>
+      <nav id="nav" class="nav"></nav>
+    </div>
+  </header>
+  <div id="banner" class="banner no-print" hidden></div>
+
+  <main class="wrap">
+    <section class="hero-academic no-print">
+      <div class="hero-copy">
+        <div class="eyebrow-pill" data-i18n="gen.eyebrow"></div>
+        <h1 data-i18n="gen.title"></h1>
+        <p data-i18n="gen.sub"></p>
+      </div>
+    </section>
+
+    <section class="panel gen-controls no-print">
+      <div class="row">
+        <label>
+          <span data-i18n="gen.course"></span>
+          <select id="courseSelect"></select>
+        </label>
+        <label>
+          <span data-i18n="gen.mode"></span>
+          <select id="modeSelect">
+            <option value="forecast" data-i18n="gen.modeForecast"></option>
+            <option value="mix" data-i18n="gen.modeMix"></option>
+            <option value="ai" data-i18n="gen.modeAi"></option>
+          </select>
+        </label>
+      </div>
+
+      <div id="aiBox" class="ai-box" hidden>
+        <label>
+          <span data-i18n="gen.focus"></span>
+          <input id="aiFocus" type="text" data-i18n-placeholder="gen.focusPh" />
+        </label>
+      </div>
+
+      <div class="gen-toolbar">
+        <div class="actions">
+          <button type="button" class="btn primary" id="buildBtn" data-i18n="gen.buildBtn"></button>
+          <button type="button" class="btn subtle" id="toggleAnsBtn" data-i18n="gen.toggleAns"></button>
+          <button type="button" class="btn" id="printBtn" data-i18n="gen.printBtn"></button>
+          <button type="button" class="btn" id="savePaperBtn" data-i18n="gen.saveBtn"></button>
+        </div>
+        <div class="actions">
+          <button type="button" class="link-btn" id="keyBtn" data-i18n="gen.keyBtn"></button>
+          <button type="button" class="link-btn" id="addPoolBtn" hidden data-i18n="gen.addPoolBtn"></button>
+        </div>
+      </div>
+      <p id="genMsg" class="msg" aria-live="polite"></p>
+    </section>
+
+    <!-- Formal University Exam Sheet -->
+    <article id="examSheet" class="exam-sheet"></article>
+
+    <!-- Saved generated & AI forecast papers -->
+    <section class="saved-section no-print">
+      <h2 id="savedHeading" class="subhead"></h2>
+      <div id="savedList" class="grid"></div>
+    </section>
+  </main>
+
+  <script type="module" src="js/generate.js"></script>
+</body>
+</html>

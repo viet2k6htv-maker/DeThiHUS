@@ -469,3 +469,144 @@ export async function listStudyAttempts(setId, limit = 5) {
     .sort((a, b) => b.created_at.localeCompare(a.created_at))
     .slice(0, limit);
 }
+
+/* ---------- Exam Builder: saved papers, custom blueprint pool & AI ---------- */
+const LS_SAVED_PAPERS = "dt_generated_exams";
+const LS_CUSTOM_POOL = "dt_blueprint_pool";
+
+export async function listGeneratedExams() {
+  const local = read(LS_SAVED_PAPERS, []);
+  if (!useSupabase) return local;
+  try {
+    const sb = await getSb();
+    const { data, error } = await sb
+      .from("generated_exams")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(30);
+    if (error) return local;
+    return data;
+  } catch {
+    return local;
+  }
+}
+
+export async function saveGeneratedExam(paper) {
+  const user = await getUser();
+  const row = {
+    title: paper.title,
+    subject: paper.subject,
+    mode: paper.mode,
+    payload: paper,
+    creator_id: user ? user.id : null,
+    creator_name: user ? user.name : "Guest",
+    created_at: new Date().toISOString(),
+  };
+  if (useSupabase && user) {
+    try {
+      const sb = await getSb();
+      const { data, error } = await sb.from("generated_exams").insert(row).select("*").single();
+      if (!error && data) return { row: data, savedTo: "cloud" };
+    } catch {
+      // Fallback to localStorage if table hasn't been created yet
+    }
+  }
+  const local = read(LS_SAVED_PAPERS, []);
+  const saved = { id: crypto.randomUUID(), ...row };
+  local.unshift(saved);
+  write(LS_SAVED_PAPERS, local.slice(0, 30));
+  return { row: saved, savedTo: "local" };
+}
+
+export async function listCustomPool() {
+  const local = read(LS_CUSTOM_POOL, []);
+  if (!useSupabase) return local;
+  try {
+    const sb = await getSb();
+    const { data, error } = await sb.from("blueprint_questions").select("*");
+    if (error) return local;
+    return data;
+  } catch {
+    return local;
+  }
+}
+
+export async function addCustomPoolQuestion(entry) {
+  const user = await getUser();
+  if (useSupabase && user && user.isAdmin) {
+    try {
+      const sb = await getSb();
+      const { error } = await sb.from("blueprint_questions").insert(entry);
+      if (!error) return;
+    } catch {
+      // Fallback to localStorage
+    }
+  }
+  const local = read(LS_CUSTOM_POOL, []);
+  local.push({ id: crypto.randomUUID(), ...entry });
+  write(LS_CUSTOM_POOL, local);
+}
+
+/** Calls Supabase Edge Function `generate-exam` first; falls back to browser Gemini key if 404/not deployed. */
+export async function generateExamWithAI({ blueprint, focus }) {
+  if (useSupabase) {
+    try {
+      const sb = await getSb();
+      const { data, error } = await sb.functions.invoke("generate-exam", {
+        body: { blueprint, focus },
+      });
+      if (!error && data && Array.isArray(data.questions)) return data;
+    } catch {
+      // Fall through to client key if Edge Function not deployed yet
+    }
+  }
+
+  const key = (localStorage.getItem("dt_gemini_key") || "").trim();
+  if (!key) {
+    const err = new Error("NEED_GEMINI_KEY");
+    err.code = "NEED_GEMINI_KEY";
+    throw err;
+  }
+
+  const slotGuide = blueprint.slots.map((s) => ({
+    slot: s.slot,
+    topic: s.topic,
+    points: s.points,
+    sample_patterns: s.pool.map((p) => ({ pattern: p.pattern, years: p.years, example_q: p.q })),
+  }));
+
+  const prompt = [
+    `Bạn là giảng viên ra đề thi đại học tại ${blueprint.faculty} (HUS-VNU).`,
+    `Hãy biên soạn 1 đề thi MỚI cho học phần "${blueprint.subject}" (${blueprint.code}), thời gian ${blueprint.duration} phút, tổng 10 điểm.`,
+    `Yêu cầu:`,
+    `1. Bám sát đúng cấu trúc từng câu (slot, topic, points) trong ma trận nhiều năm dưới đây, nhưng BIẾN TẤU số liệu / chất hóa học / hàm số / góc hỏi mới và DỰ ĐOÁN trọng tâm có xác suất ra thi cao nhất.`,
+    `2. Mọi công thức Toán và Hóa học viết bằng chuẩn LaTeX kẹp trong dấu $...$ (inline) hoặc $$...$$ (display).`,
+    `3. Đưa ra lời giải & thang điểm gợi ý rõ ràng, chính xác trong trường "answer", và ghi lý do dự đoán ngắn gọn (1 câu) trong "forecast_reason".`,
+    focus ? `4. Yêu cầu ưu tiên thêm từ người tạo: ${focus}` : "",
+    `Ma trận tham chiếu:\n${JSON.stringify(slotGuide)}`,
+    `Trả về JSON thuần theo đúng schema: {"title": string, "questions": [{"slot": string, "topic": string, "points": number, "pattern": string, "forecast_reason": string, "q": string, "answer": string}]}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { responseMimeType: "application/json", temperature: 0.7 },
+      }),
+    }
+  );
+  if (!res.ok) {
+    const errBody = await res.text();
+    throw new Error(`Gemini API (${res.status}): ${errBody.slice(0, 180)}`);
+  }
+  const json = await res.json();
+  const raw = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+  const parsed = JSON.parse(raw);
+  if (!parsed || !Array.isArray(parsed.questions)) throw new Error("Invalid AI JSON format.");
+  return parsed;
+}

@@ -1433,3 +1433,59 @@ input:focus, select:focus, textarea:focus {
   background: var(--surface); border: 1px solid var(--border-strong); border-radius: 999px;
   box-shadow: var(--shadow-md); font-size: .88rem; font-weight: 500;
 }
+
+/* ---------- Exam Builder & Printable Academic Exam Sheet ---------- */
+.gen-controls { margin-bottom: 1.5rem; display: grid; gap: .95rem; }
+.ai-box { padding-top: .2rem; }
+.gen-toolbar { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+.exam-sheet {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2.2rem 2.4rem;
+  box-shadow: var(--shadow-md);
+  margin-bottom: 2.25rem;
+}
+.sheet-header {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 1.25rem;
+  padding-bottom: 1.15rem;
+  margin-bottom: 1.4rem;
+  border-bottom: 2px solid var(--text-strong);
+  font-size: .86rem;
+}
+.sheet-org { text-align: center; line-height: 1.45; }
+.sheet-school { font-weight: 700; color: var(--text-strong); }
+.sheet-faculty { font-size: .8rem; color: var(--muted); margin-top: .15rem; }
+.sheet-title-box { text-align: center; line-height: 1.45; }
+.sheet-exam-title { font-family: var(--font-serif); font-weight: 700; font-size: 1.08rem; color: var(--text-strong); }
+.sheet-sub { font-weight: 600; margin-top: .15rem; }
+.sheet-time { font-style: italic; font-size: .82rem; color: var(--muted); }
+.sheet-code {
+  display: inline-block; margin-top: .35rem; padding: .12rem .55rem;
+  border: 1px solid var(--border-strong); border-radius: 4px; font-weight: 700; font-size: .76rem;
+}
+.sheet-questions { display: grid; gap: 1.3rem; }
+.sheet-q { line-height: 1.65; }
+.q-head { font-size: .98rem; color: var(--text-strong); margin-bottom: .25rem; }
+.q-topic { font-weight: 600; color: var(--accent-text); }
+.q-badges { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; margin: .25rem 0 .45rem; }
+.q-reason { font-size: .8rem; color: var(--muted); font-style: italic; }
+.small-swap { padding: .14rem .5rem; font-size: .76rem; }
+.q-lines p { margin: .32rem 0; }
+.sheet-ans { margin-top: .65rem; }
+.saved-section { margin-bottom: 2.5rem; }
+
+@media (max-width: 680px) {
+  .exam-sheet { padding: 1.35rem 1.15rem; }
+  .sheet-header { grid-template-columns: 1fr; }
+}
+
+@media print {
+  body { background: #ffffff !important; background-image: none !important; color: #000000 !important; }
+  .no-print, .site-footer, .bulk-bar { display: none !important; }
+  .wrap { max-width: 100%; padding: 0; }
+  .exam-sheet { border: 0; box-shadow: none; padding: 0; margin: 0; background: #ffffff !important; color: #000000 !important; }
+  .q-topic, .sheet-school, .sheet-exam-title, .q-head { color: #000000 !important; }
+}
