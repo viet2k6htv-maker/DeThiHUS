@@ -1640,3 +1640,24 @@ input:focus, select:focus, textarea:focus {
   .gdh-sem { width: auto; font-size: .78rem; }
   .gdh-exam-row { flex-wrap: wrap; gap: .35rem .6rem; }
 }
+
+.gdh-h2-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .75rem;
+  padding-bottom: .42rem;
+  border-bottom: 1.5px solid var(--text-strong);
+}
+.gdh-h2-text {
+  font-family: var(--font-serif);
+  font-size: 1.42rem;
+  font-weight: 700;
+  color: var(--accent-text);
+  margin: 0;
+}
+.gdh-h2-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+}

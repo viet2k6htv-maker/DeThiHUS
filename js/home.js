@@ -1,4 +1,14 @@
-import { listExams, loadCatalog, getFileUrl, deleteExam, approveExam, fileExt, updateExamMeta } from "./api.js";
+import {
+  listExams,
+  loadCatalog,
+  getFileUrl,
+  deleteExam,
+  approveExam,
+  fileExt,
+  updateExamMeta,
+  loadTaxonomy,
+  saveTaxonomy,
+} from "./api.js";
 import { el, icon, initLayout, openPreviewModal, showMessage } from "./ui.js";
 import { t, label } from "./i18n.js";
 
@@ -32,7 +42,7 @@ const COURSE_CODES = {
   "Lịch sử Đảng": "HIS1001",
 };
 
-const GROUP_ORDER = [
+const DEFAULT_GROUP_ORDER = [
   "grp.genChem",
   "grp.orgChem",
   "grp.inorgChem",
@@ -43,7 +53,34 @@ const GROUP_ORDER = [
   "grp.other",
 ];
 
+// taxonomy = { groupOrder?: string[], groupLabels?: Record<string,string>, subjects?: Record<string, { group?: string, code?: string }> }
+let taxonomy = {};
+
+function getGroupOrder() {
+  const saved = Array.isArray(taxonomy.groupOrder) ? taxonomy.groupOrder : [];
+  const merged = [...saved];
+  for (const g of DEFAULT_GROUP_ORDER) if (!merged.includes(g)) merged.push(g);
+  // Also include any custom group assigned to a subject
+  for (const info of Object.values(taxonomy.subjects || {})) {
+    if (info && info.group && !merged.includes(info.group)) merged.splice(merged.length - 1, 0, info.group);
+  }
+  return merged;
+}
+
+function groupTitle(gKey) {
+  if (taxonomy.groupLabels && taxonomy.groupLabels[gKey]) return taxonomy.groupLabels[gKey];
+  return gKey.startsWith("grp.") ? t(gKey) : gKey;
+}
+
+function codeOfSubject(subj) {
+  const custom = taxonomy.subjects && taxonomy.subjects[subj];
+  if (custom && typeof custom.code === "string") return custom.code;
+  return COURSE_CODES[subj] || "";
+}
+
 function groupOfSubject(subj) {
+  const custom = taxonomy.subjects && taxonomy.subjects[subj];
+  if (custom && custom.group) return custom.group;
   const s = (subj || "").toLowerCase();
   if (/(hóa|hoá)\s*đại\s*cương/.test(s)) return "grp.genChem";
   if (/hữu\s*cơ|polime|polymer/.test(s)) return "grp.orgChem";
@@ -134,23 +171,48 @@ function renderSubjectsView() {
   const q = subjectSearch.value.trim().toLowerCase();
   disciplineGroups.textContent = "";
 
-  // If user typed a search query on Level 1, show matching subjects AND matching exam rows
-  const buckets = new Map(GROUP_ORDER.map((g) => [g, []]));
+  const order = getGroupOrder();
+  const buckets = new Map(order.map((g) => [g, []]));
   for (const [subj, count] of subjCounts.entries()) {
-    const code = COURSE_CODES[subj] || "";
+    const code = codeOfSubject(subj);
     if (q && !subj.toLowerCase().includes(q) && !code.toLowerCase().includes(q)) continue;
-    buckets.get(groupOfSubject(subj)).push({ subj, count, code });
+    const g = groupOfSubject(subj);
+    if (!buckets.has(g)) buckets.set(g, []);
+    buckets.get(g).push({ subj, count, code });
   }
 
+  const visibleGroups = [...buckets.keys()].filter((g) => buckets.get(g).length > 0);
   let anyRendered = false;
-  for (const gKey of GROUP_ORDER) {
+  visibleGroups.forEach((gKey, vIdx) => {
     const rows = buckets.get(gKey);
-    if (!rows.length) continue;
     anyRendered = true;
     rows.sort((a, b) => a.subj.localeCompare(b.subj, "vi"));
 
     const ul = el("div", { class: "gdh-list" });
     for (const r of rows) {
+      const rightBox = el(
+        "span",
+        { class: "gdh-subj-right" },
+        r.code ? el("span", { class: "gdh-code" }, r.code) : null,
+        el("span", { class: "gdh-count" }, t("home.itemUnit", { n: r.count }))
+      );
+      if (isAdmin) {
+        rightBox.append(
+          el(
+            "button",
+            {
+              type: "button",
+              class: "gdh-act",
+              onclick: (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                openSubjectRowEditor(r.subj);
+              },
+            },
+            t("edit.btn")
+          )
+        );
+      }
       ul.append(
         el(
           "a",
@@ -163,18 +225,32 @@ function renderSubjectsView() {
             },
           },
           el("span", { class: "gdh-subj-name" }, r.subj),
-          el("span", { class: "gdh-subj-right" },
-            r.code ? el("span", { class: "gdh-code" }, r.code) : null,
-            el("span", { class: "gdh-count" }, t("home.itemUnit", { n: r.count }))
-          )
+          rightBox
         )
       );
     }
 
-    disciplineGroups.append(
-      el("section", { class: "gdh-section" }, el("h2", { class: "gdh-h2" }, t(gKey)), ul)
-    );
-  }
+    const h2 = el("div", { class: "gdh-h2-bar" }, el("h2", { class: "gdh-h2-text" }, groupTitle(gKey)));
+    if (isAdmin) {
+      const ctrls = el("div", { class: "gdh-h2-actions" });
+      if (vIdx > 0) {
+        ctrls.append(
+          el("button", { type: "button", class: "gdh-act", title: t("tax.moveUp"), onclick: () => moveGroup(visibleGroups, vIdx, -1) }, "↑")
+        );
+      }
+      if (vIdx < visibleGroups.length - 1) {
+        ctrls.append(
+          el("button", { type: "button", class: "gdh-act", title: t("tax.moveDown"), onclick: () => moveGroup(visibleGroups, vIdx, 1) }, "↓")
+        );
+      }
+      ctrls.append(
+        el("button", { type: "button", class: "gdh-act", onclick: () => openGroupHeadingEditor(gKey) }, t("edit.btn"))
+      );
+      h2.append(ctrls);
+    }
+
+    disciplineGroups.append(el("section", { class: "gdh-section" }, h2, ul));
+  });
 
   // Also show direct matching documents when searching from Level 1
   if (q) {
@@ -208,7 +284,7 @@ function examRow(exam, showSubjPill = false) {
   const canDelete = !isStatic && user && (user.isAdmin || user.id === exam.uploader_id);
   const ext = fileExt(exam.file_name || "");
   const canPreview = PREVIEWABLE.has(ext);
-  const code = COURSE_CODES[exam.subject_code] ? COURSE_CODES[exam.subject_code].split(",")[0].trim() : "";
+  const code = codeOfSubject(exam.subject_code) ? codeOfSubject(exam.subject_code).split(",")[0].trim() : "";
 
   const semText = exam.semester ? label("semShort", exam.semester) : t("home.unknownSem");
 
@@ -366,7 +442,7 @@ function renderSubjectDetailView() {
   $("detailTitle").textContent = subj;
 
   const allInSubj = exams.filter((e) => (e.subject_code || "Chưa phân loại") === subj);
-  const code = COURSE_CODES[subj];
+  const code = codeOfSubject(subj);
   $("detailMeta").textContent =
     t("home.subMeta", { n: allInSubj.length }) + (code ? " " + t("home.codeLabel", { code }) : "");
 
@@ -625,9 +701,10 @@ if (isAdmin) {
 /* ---------- Boot ---------- */
 activeSubject = currentSubjectFromUrl();
 try {
-  exams = await listExams();
+  [exams, taxonomy] = await Promise.all([listExams(), loadTaxonomy()]);
 } catch (err) {
   exams = await loadCatalog();
+  taxonomy = await loadTaxonomy();
   status.className = "msg error";
   status.textContent = t("home.loadError", { msg: err.message });
 }
@@ -636,3 +713,133 @@ renderView();
 
 subjectSearch.addEventListener("input", renderSubjectsView);
 [search, type].forEach((c) => c.addEventListener("input", renderSubjectDetailView));
+
+/* ---------- Admin: edit H2 discipline headings & Subject rows on Level 1 ---------- */
+async function moveGroup(visibleGroups, vIdx, delta) {
+  const full = getGroupOrder();
+  const a = visibleGroups[vIdx];
+  const b = visibleGroups[vIdx + delta];
+  const ia = full.indexOf(a);
+  const ib = full.indexOf(b);
+  if (ia < 0 || ib < 0) return;
+  [full[ia], full[ib]] = [full[ib], full[ia]];
+  taxonomy.groupOrder = full;
+  renderSubjectsView();
+  try {
+    await saveTaxonomy(taxonomy);
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+function openGroupHeadingEditor(gKey) {
+  const input = el("input", { type: "text", value: groupTitle(gKey), required: "" });
+  const msg = el("p", { class: "msg" });
+  const saveBtn = el("button", { type: "submit", class: "btn primary" }, t("edit.save"));
+  const form = el(
+    "form",
+    { class: "form edit-form" },
+    el("label", {}, el("span", {}, t("tax.groupName")), input),
+    el("div", { class: "actions" }, saveBtn, el("button", { type: "button", class: "btn", onclick: () => modal.remove() }, t("edit.cancel"))),
+    msg
+  );
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const val = input.value.trim();
+    if (!val) return;
+    saveBtn.disabled = true;
+    try {
+      taxonomy.groupLabels = { ...(taxonomy.groupLabels || {}), [gKey]: val };
+      await saveTaxonomy(taxonomy);
+      modal.remove();
+      renderSubjectsView();
+    } catch (err) {
+      showMessage(msg, err.message);
+      saveBtn.disabled = false;
+    }
+  });
+  const modal = el(
+    "div",
+    { class: "modal-backdrop", onclick: (e) => { if (e.target === modal) modal.remove(); } },
+    el("div", { class: "modal-card compact" }, el("div", { class: "modal-head" }, el("div", { class: "modal-title" }, t("tax.editGroup"))), form)
+  );
+  document.body.append(modal);
+}
+
+function openSubjectRowEditor(subj) {
+  const NEW_GRP = "__new_grp";
+  const curGroup = groupOfSubject(subj);
+  const fName = el("input", { type: "text", value: subj, required: "" });
+  const fGroup = el("select", {});
+  for (const g of getGroupOrder()) {
+    const o = el("option", { value: g }, groupTitle(g));
+    if (g === curGroup) o.selected = true;
+    fGroup.append(o);
+  }
+  fGroup.append(el("option", { value: NEW_GRP }, t("tax.newGroup")));
+  const fNewGroup = el("input", { type: "text", placeholder: t("tax.newGroupPh"), hidden: "" });
+  fGroup.addEventListener("change", () => {
+    fNewGroup.hidden = fGroup.value !== NEW_GRP;
+    if (!fNewGroup.hidden) fNewGroup.focus();
+  });
+  const fCode = el("input", { type: "text", value: codeOfSubject(subj), placeholder: "vd: CHE2030, CHE2031" });
+  const msg = el("p", { class: "msg" });
+  const saveBtn = el("button", { type: "submit", class: "btn primary" }, t("edit.save"));
+  const field = (k, ...nodes) => el("label", {}, el("span", {}, t(k)), ...nodes);
+
+  const form = el(
+    "form",
+    { class: "form edit-form" },
+    field("tax.subjName", fName),
+    field("tax.parentGroup", fGroup, fNewGroup),
+    field("tax.courseCode", fCode),
+    el("div", { class: "actions" }, saveBtn, el("button", { type: "button", class: "btn", onclick: () => modal.remove() }, t("edit.cancel"))),
+    msg
+  );
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const nextName = fName.value.trim();
+    if (!nextName) return;
+    let nextGroup = fGroup.value;
+    if (nextGroup === NEW_GRP) {
+      const customGrp = fNewGroup.value.trim();
+      if (!customGrp) return fNewGroup.focus();
+      nextGroup = "custom:" + customGrp;
+      taxonomy.groupLabels = { ...(taxonomy.groupLabels || {}), [nextGroup]: customGrp };
+      const ord = getGroupOrder();
+      if (!ord.includes(nextGroup)) {
+        ord.splice(Math.max(0, ord.length - 1), 0, nextGroup);
+        taxonomy.groupOrder = ord;
+      }
+    }
+
+    saveBtn.disabled = true;
+    try {
+      if (nextName !== subj) {
+        const targets = exams.filter((x) => (x.subject_code || "Chưa phân loại") === subj);
+        for (const x of targets) {
+          await updateExamMeta(x, { subject_code: nextName });
+          x.subject_code = nextName;
+        }
+      }
+      const map = { ...(taxonomy.subjects || {}) };
+      if (nextName !== subj) delete map[subj];
+      map[nextName] = { group: nextGroup, code: fCode.value.trim() };
+      taxonomy.subjects = map;
+      await saveTaxonomy(taxonomy);
+      modal.remove();
+      renderSubjectsView();
+    } catch (err) {
+      showMessage(msg, err.message);
+      saveBtn.disabled = false;
+    }
+  });
+
+  const modal = el(
+    "div",
+    { class: "modal-backdrop", onclick: (e) => { if (e.target === modal) modal.remove(); } },
+    el("div", { class: "modal-card compact" }, el("div", { class: "modal-head" }, el("div", { class: "modal-title" }, t("tax.editSubj"))), form)
+  );
+  document.body.append(modal);
+}

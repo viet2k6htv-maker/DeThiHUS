@@ -299,16 +299,50 @@ const localBackend = {
 };
 
 const META_FIELDS = ["title", "subject_code", "exam_type", "semester", "year"];
-async function loadMetaOverrides() {
-  if (!useSupabase) return {};
-  try {
-    const sb = await getSb();
-    const { data, error } = await sb.from("exam_meta").select("*");
-    if (error) return {};
-    return Object.fromEntries(data.map((r) => [r.file, r]));
-  } catch {
-    return {};
+const TAXONOMY_KEY = "__site_taxonomy__";
+let metaCachePromise = null;
+
+function fetchAllMeta() {
+  if (!useSupabase) return Promise.resolve({});
+  if (!metaCachePromise) {
+    metaCachePromise = (async () => {
+      try {
+        const sb = await getSb();
+        const { data, error } = await sb.from("exam_meta").select("*");
+        if (error) return {};
+        return Object.fromEntries(data.map((r) => [r.file, r]));
+      } catch {
+        return {};
+      }
+    })();
   }
+  return metaCachePromise;
+}
+
+export async function loadTaxonomy() {
+  const fallback = read("dt_taxonomy", {});
+  if (!useSupabase) return fallback;
+  const all = await fetchAllMeta();
+  const row = all[TAXONOMY_KEY];
+  if (!row || !row.title) return fallback;
+  try {
+    return JSON.parse(row.title) || {};
+  } catch {
+    return fallback;
+  }
+}
+
+export async function saveTaxonomy(tax) {
+  write("dt_taxonomy", tax);
+  if (!useSupabase) return;
+  const sb = await getSb();
+  const { error } = await sb.from("exam_meta").upsert({
+    file: TAXONOMY_KEY,
+    title: JSON.stringify(tax),
+    updated_at: new Date().toISOString(),
+  });
+  if (error) throw new Error(error.message);
+  metaCachePromise = null;
 }
 
 /** Admin only. patch: subset of title, subject_code, exam_type, semester, year. */
@@ -319,6 +353,7 @@ export async function updateExamMeta(exam, patch) {
     ? await sb.from("exam_meta").upsert({ file: exam.file_name, ...patch, updated_at: new Date().toISOString() })
     : await sb.from("exams").update(patch).eq("id", exam.id);
   if (error) throw new Error(error.message);
+  metaCachePromise = null;
 }
 
 /* ---------- Static catalog (files shipped with the site: catalog.json + files/) ---------- */
@@ -327,7 +362,7 @@ export async function loadCatalog() {
     const res = await fetch("catalog.json", { cache: "no-cache" });
     if (!res.ok) return [];
     const items = await res.json();
-    const overrides = await loadMetaOverrides();
+    const overrides = await fetchAllMeta();
     for (const i of items) {
       const o = overrides[i.file];
       if (o) for (const k of META_FIELDS) if (o[k] != null) i[k] = o[k];
