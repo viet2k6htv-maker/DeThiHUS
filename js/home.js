@@ -17,11 +17,28 @@ const semester = document.getElementById("semester");
 const type = document.getElementById("type");
 
 const PREVIEWABLE = new Set(["pdf", "png", "jpg", "jpeg"]);
+const BASE_TYPES = ["Final", "Midterm", "Quiz", "Practice", "Exercise", "Lecture", "Textbook", "Lab", "Outline"];
 let exams = [];
 let selectedSubject = "";
 const selected = new Set();
 let lastFiltered = [];
 const isAdmin = Boolean(user && user.isAdmin);
+
+function allTypes() {
+  const extra = [...new Set(exams.map((e) => e.exam_type).filter((x) => x && !BASE_TYPES.includes(x)))].sort();
+  return [...BASE_TYPES, ...extra];
+}
+
+function renderTypeFilter() {
+  const cur = type.value;
+  type.textContent = "";
+  type.append(el("option", { value: "" }, t("home.allTypes")));
+  for (const v of allTypes()) {
+    const o = el("option", { value: v }, label("type", v));
+    if (v === cur) o.selected = true;
+    type.append(o);
+  }
+}
 
 function updateStats() {
   const subjects = new Set(exams.map((e) => e.subject_code).filter(Boolean));
@@ -180,6 +197,7 @@ function card(exam) {
               await deleteExam(exam);
               exams = exams.filter((x) => x.id !== exam.id);
               updateStats();
+              renderTypeFilter();
               renderSubjectPills();
               render();
             } catch (err) {
@@ -203,7 +221,7 @@ function card(exam) {
     el("span", { class: `file-tag ${ext}` }, icon("file", 12), (ext || "FILE").toUpperCase()),
     el(
       "span",
-      { class: `type-tag ${exam.exam_type === "Outline" ? "outline" : ""}` },
+      { class: `type-tag ${["Outline", "Lecture", "Textbook", "Lab"].includes(exam.exam_type) ? "outline" : ""}` },
       label("type", exam.exam_type)
     )
   );
@@ -272,11 +290,13 @@ function render() {
 try {
   exams = await listExams();
   updateStats();
+  renderTypeFilter();
   renderSubjectPills();
   render();
 } catch (err) {
   exams = await loadCatalog();
   updateStats();
+  renderTypeFilter();
   renderSubjectPills();
   status.className = "msg error";
   status.textContent = t("home.loadError", { msg: err.message });
@@ -309,8 +329,9 @@ function openEditor(items) {
   const single = items.length === 1;
   const ex = items[0];
   const KEEP = "__keep";
+  const CUSTOM = "__custom";
   const subjects = [...new Set(exams.map((e) => e.subject_code).filter(Boolean))].sort();
-  const select = (values, prefix, current) => {
+  const select = (values, prefix, current, withCustom = false) => {
     const s = el("select", {});
     if (!single) s.append(el("option", { value: KEEP }, t("edit.keep")));
     for (const v of values) {
@@ -318,19 +339,25 @@ function openEditor(items) {
       if (single && v === (current || "")) o.selected = true;
       s.append(o);
     }
+    if (withCustom) s.append(el("option", { value: CUSTOM }, t("edit.customType")));
     return s;
   };
   const fTitle = el("input", { type: "text" });
   fTitle.value = ex.title || "";
   const fSubj = el("input", { type: "text", list: "subjList", placeholder: single ? "" : t("edit.keep") });
   if (single) fSubj.value = ex.subject_code || "";
-  const fType = select(["Final", "Midterm", "Quiz", "Practice", "Outline"], "type", ex.exam_type);
+  const fType = select(allTypes(), "type", ex.exam_type, true);
+  const fCustomType = el("input", { type: "text", placeholder: t("edit.customTypePh"), hidden: "" });
+  fType.addEventListener("change", () => {
+    fCustomType.hidden = fType.value !== CUSTOM;
+    if (!fCustomType.hidden) fCustomType.focus();
+  });
   const fSem = select(["", "HK1", "HK2", "HK Hè"], "sem", ex.semester);
   const fYear = el("input", { type: "text", placeholder: single ? "2024-2025" : t("edit.keep") });
   if (single) fYear.value = ex.year || "";
   const msg = el("p", { class: "msg" });
   const saveBtn = el("button", { type: "submit", class: "btn primary" }, t("edit.save"));
-  const field = (key, input) => el("label", {}, el("span", {}, t(key)), input);
+  const field = (key, ...inputs) => el("label", {}, el("span", {}, t(key)), ...inputs);
 
   const form = el(
     "form",
@@ -338,7 +365,7 @@ function openEditor(items) {
     single ? field("upload.fieldTitle", fTitle) : null,
     field("upload.subject", fSubj),
     el("datalist", { id: "subjList" }, ...subjects.map((s) => el("option", { value: s }))),
-    el("div", { class: "row" }, field("upload.type", fType), field("upload.semester", fSem)),
+    el("div", { class: "row" }, field("upload.type", fType, fCustomType), field("upload.semester", fSem)),
     field("upload.year", fYear),
     el("div", { class: "actions" }, saveBtn, el("button", { type: "button", class: "btn", onclick: () => modal.remove() }, t("edit.cancel"))),
     msg
@@ -349,7 +376,12 @@ function openEditor(items) {
     const patch = {};
     if (single && fTitle.value.trim()) patch.title = fTitle.value.trim();
     if (fSubj.value.trim()) patch.subject_code = fSubj.value.trim();
-    if (fType.value !== KEEP) patch.exam_type = fType.value;
+    if (fType.value === CUSTOM) {
+      if (!fCustomType.value.trim()) return fCustomType.focus();
+      patch.exam_type = fCustomType.value.trim();
+    } else if (fType.value !== KEEP) {
+      patch.exam_type = fType.value;
+    }
     if (fSem.value !== KEEP) patch.semester = fSem.value;
     const y = fYear.value.trim();
     if (y && !/^\d{4}-\d{4}$/.test(y)) return showMessage(msg, t("upload.badYear"));
@@ -364,6 +396,7 @@ function openEditor(items) {
       selected.clear();
       modal.remove();
       updateStats();
+      renderTypeFilter();
       renderSubjectPills();
       render();
       updateBulkBar();
@@ -382,16 +415,112 @@ function openEditor(items) {
   document.body.append(modal);
 }
 
+function openCategoryManager() {
+  const fKind = el(
+    "select",
+    {},
+    el("option", { value: "exam_type" }, t("edit.kindType")),
+    el("option", { value: "subject_code" }, t("edit.kindSubject"))
+  );
+  const fFrom = el("select", {});
+  const fTo = el("input", { type: "text", list: "catTargetList", required: "" });
+  const targetList = el("datalist", { id: "catTargetList" });
+  const msg = el("p", { class: "msg" });
+  const saveBtn = el("button", { type: "submit", class: "btn primary" }, t("edit.save"));
+
+  const populate = () => {
+    const key = fKind.value;
+    const counts = new Map();
+    for (const e of exams) {
+      const v = e[key] || "";
+      if (v) counts.set(v, (counts.get(v) || 0) + 1);
+    }
+    fFrom.textContent = "";
+    targetList.textContent = "";
+    const entries = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+    for (const [v, n] of entries) {
+      const disp = key === "exam_type" ? label("type", v) : v;
+      fFrom.append(el("option", { value: v }, `${disp} (${n})`));
+    }
+    const suggestions = key === "exam_type" ? allTypes() : entries.map(([v]) => v);
+    for (const v of suggestions) targetList.append(el("option", { value: v }, key === "exam_type" ? label("type", v) : v));
+    fTo.value = fFrom.value ? (key === "exam_type" ? label("type", fFrom.value) : fFrom.value) : "";
+  };
+  fKind.addEventListener("change", populate);
+  fFrom.addEventListener("change", () => {
+    fTo.value = fKind.value === "exam_type" ? label("type", fFrom.value) : fFrom.value;
+  });
+  populate();
+
+  const field = (key, input) => el("label", {}, el("span", {}, t(key)), input);
+  const form = el(
+    "form",
+    { class: "form edit-form" },
+    field("upload.type", fKind),
+    field("edit.from", fFrom),
+    field("edit.to", fTo),
+    targetList,
+    el("div", { class: "actions" }, saveBtn, el("button", { type: "button", class: "btn", onclick: () => modal.remove() }, t("edit.cancel"))),
+    msg
+  );
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const key = fKind.value;
+    const fromVal = fFrom.value;
+    let toVal = fTo.value.trim();
+    if (!fromVal || !toVal) return;
+    if (key === "exam_type") {
+      const matchedCode = allTypes().find((c) => c.toLowerCase() === toVal.toLowerCase() || label("type", c).toLowerCase() === toVal.toLowerCase());
+      if (matchedCode) toVal = matchedCode;
+    }
+    if (fromVal === toVal) return modal.remove();
+    const targets = exams.filter((x) => x[key] === fromVal);
+    saveBtn.disabled = true;
+    try {
+      for (const x of targets) {
+        await updateExamMeta(x, { [key]: toVal });
+        x[key] = toVal;
+      }
+      if (key === "subject_code" && selectedSubject === fromVal) selectedSubject = toVal;
+      modal.remove();
+      updateStats();
+      renderTypeFilter();
+      renderSubjectPills();
+      render();
+    } catch (err) {
+      showMessage(msg, err.message);
+      saveBtn.disabled = false;
+    }
+  });
+
+  const modal = el(
+    "div",
+    { class: "modal-backdrop", onclick: (e) => { if (e.target === modal) modal.remove(); } },
+    el("div", { class: "modal-card compact" }, el("div", { class: "modal-head" }, el("div", { class: "modal-title" }, t("edit.manageTitle"))), form)
+  );
+  document.body.append(modal);
+}
+
 if (isAdmin && resultsCount) {
   resultsCount.after(
-    el("button", {
-      type: "button",
-      class: "link-btn",
-      onclick: () => {
-        lastFiltered.forEach((e) => selected.add(e.id));
-        updateBulkBar();
-        render();
-      },
-    }, t("edit.selectVisible"))
+    el(
+      "div",
+      { class: "actions" },
+      el("button", { type: "button", class: "link-btn", onclick: openCategoryManager }, t("edit.manageCats")),
+      el(
+        "button",
+        {
+          type: "button",
+          class: "link-btn",
+          onclick: () => {
+            lastFiltered.forEach((e) => selected.add(e.id));
+            updateBulkBar();
+            render();
+          },
+        },
+        t("edit.selectVisible")
+      )
+    )
   );
 }
